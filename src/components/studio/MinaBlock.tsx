@@ -15,6 +15,7 @@ import {
   ANIMATE_RESOLUTIONS,
   ANIMATE_UPLOAD_ACCEPT,
   ADD_FRAME_LABEL,
+  mediaDuration,
   nextAnimateDuration,
   isAnimateMedia,
   ANIMATE_UPLOAD_LIMITS,
@@ -453,7 +454,10 @@ export function MinaBlock({
   //////////////////////Animate (Mode)//////////////////////////////
   const [resolutionIndex, setResolutionIndex] = useState(0)
   // In seconds: a tap picks the next preset, a hold lets the user type any whole number in range.
-  const [duration, setDuration] = useState(parseInt(ANIMATE_DURATIONS[0]))
+  const [pickedDuration, setDuration] = useState(parseInt(ANIMATE_DURATIONS[0]))
+  // An attached video, else audio, sets the length: the render keeps it, so the price follows it too.
+  const lockedDuration = mediaDuration(animateUploads)
+  const duration = lockedDuration ?? pickedDuration
   const resolution = ANIMATE_RESOLUTIONS[resolutionIndex]!
   const [isSoundOn, setIsSoundOn] = useState(true)
   // Only files already on R2 go, in the row's order: the first picture is the start frame.
@@ -709,6 +713,7 @@ export function MinaBlock({
             animateUploads={animateUploads}
             resolution={resolution}
             duration={duration}
+            isDurationLocked={lockedDuration !== null}
             onNextResolution={() => setResolutionIndex((index) => (index + 1) % ANIMATE_RESOLUTIONS.length)}
             onNextDuration={() => setDuration(nextAnimateDuration)}
             onSetDuration={setDuration}

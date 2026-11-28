@@ -1,6 +1,7 @@
 import type {
   AnimateLane,
   AnimateMediaType,
+  AnimateUpload,
   AspectRatio,
   EditTool,
   ErasePoint,
@@ -131,6 +132,15 @@ export const ANIMATE_DURATION_HOLD_MS = 500
 /** `seconds` kept within `ANIMATE_DURATION_RANGE`, as a whole number. */
 export function clampAnimateDuration(seconds: number) {
   return Math.min(ANIMATE_DURATION_RANGE.max, Math.max(ANIMATE_DURATION_RANGE.min, Math.round(seconds)))
+}
+
+/**
+ * The length an attached video sets, else an attached audio, rounded up and kept within range: the render
+ * keeps a source video's length and a voice's, so the duration follows them. Null when neither is attached.
+ */
+export function mediaDuration(uploads: AnimateUpload[]) {
+  const media = uploads.find((entry) => entry.mediaType === 'video') ?? uploads.find((entry) => entry.mediaType === 'audio')
+  return media?.seconds ? clampAnimateDuration(Math.ceil(media.seconds)) : null
 }
 
 /** The preset a tap moves to from `seconds`: the next one up, back to the first after the last. */

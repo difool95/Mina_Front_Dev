@@ -18,6 +18,7 @@ export function MinaBlockPillsAnimate({
   animateUploads,
   resolution,
   duration,
+  isDurationLocked,
   onNextResolution,
   onNextDuration,
   onSetDuration,
@@ -30,6 +31,8 @@ export function MinaBlockPillsAnimate({
   resolution: (typeof ANIMATE_RESOLUTIONS)[number]
   /** In seconds. */
   duration: number
+  /** Set by the attached video or audio, so it cannot be changed by hand. */
+  isDurationLocked: boolean
   onNextResolution: () => void
   onNextDuration: () => void
   /** A duration typed into the held pill, already kept within range. */
@@ -96,10 +99,14 @@ export function MinaBlockPillsAnimate({
       {/* A span, not a label: a label would hand every click to the field and open it for typing. */}
       <span
         className="mina-pills__pill mina-pills__pill--text mina-pills__pill--duration paragraph-title-button pill"
-        data-tooltip={`${costTooltip} · Hold to type ${ANIMATE_DURATION_RANGE.min}–${ANIMATE_DURATION_RANGE.max}s`}
+        data-tooltip={
+          isDurationLocked
+            ? `${costTooltip} · Set by your video or audio`
+            : `${costTooltip} · Hold to type ${ANIMATE_DURATION_RANGE.min}–${ANIMATE_DURATION_RANGE.max}s`
+        }
         onPointerDown={(event) => {
           // Once open, a press inside the field is just typing's own (placing the caret).
-          if (draft !== null) return
+          if (draft !== null || isDurationLocked) return
           // A press never focuses the field by itself: only a hold opens it.
           event.preventDefault()
           hold.start(() => {
@@ -113,7 +120,7 @@ export function MinaBlockPillsAnimate({
         // A long press on touch would otherwise open the system menu.
         onContextMenu={(event) => event.preventDefault()}
         // On click on the duration pill
-        onClick={() => draft === null && !hold.wasHeld() && onNextDuration()}
+        onClick={() => !isDurationLocked && draft === null && !hold.wasHeld() && onNextDuration()}
       >
         <input
           ref={field}
