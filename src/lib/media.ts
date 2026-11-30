@@ -465,8 +465,10 @@ function holdLastFrame(end: number, until: number) {
 export async function imageFrame(source: Blob | string) {
   if (typeof source !== 'string') {
     const bitmap = await createImageBitmap(source)
+    // Read before closing: a closed bitmap reports 0 × 0.
+    const frame = { width: bitmap.width, height: bitmap.height }
     bitmap.close()
-    return { width: bitmap.width, height: bitmap.height }
+    return frame
   }
 
   const image = new Image()
