@@ -1,4 +1,8 @@
-/** `content_library.recreate` — the whole studio setup a template loads. */
+/**
+ * `content_library.recreate` — the whole studio setup a template loads. Only what Animate uses is typed,
+ * each setting optional since the rows were written by the old system. The keys are the rows' own (the
+ * `kling_` ones too); `contentTemplate` (lib/studio) renames them for the rest of the code.
+ */
 export interface ContentLibraryRecreate {
   mode: string
   brief: string
@@ -8,13 +12,11 @@ export interface ContentLibraryRecreate {
     frame_reference_image_urls?: string[]
   }
   settings: {
-    video_lane: string
-    aspect_ratio: string
-    kling_quality: string
-    generate_audio: boolean
-    stylePresetKeys: string[]
-    minaVisionEnabled: boolean
-    motion_duration_sec: number
+    aspect_ratio?: string
+    /** A resolution ("720p") on some rows, an old engine's quality ("pro") on others. */
+    kling_quality?: string
+    generate_audio?: boolean
+    motion_duration_sec?: number
   }
 }
 

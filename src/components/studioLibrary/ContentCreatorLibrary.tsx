@@ -16,9 +16,15 @@ import {
   NO_LIBRARY_ITEMS,
   pickRandom,
 } from '@/lib/studio'
-import type { ContentLibraryItem, CreatorLibraryItem } from '@/types'
+import type { ContentLibraryItem, ContentLibraryRecreate, CreatorLibraryItem } from '@/types'
 
-export function ContentCreatorLibrary({ onClose }: { onClose: () => void }) {
+export function ContentCreatorLibrary({
+  onClose,
+  onPick,
+}: {
+  onClose: () => void
+  onPick: (recreate: ContentLibraryRecreate) => void
+}) {
   const { data: contents = NO_LIBRARY_ITEMS } = useContentLibrary()
   const { data: creators = NO_LIBRARY_ITEMS } = useCreatorLibrary()
   const [tab, setTab] = useState<'content' | 'creator'>('content')
@@ -144,6 +150,12 @@ export function ContentCreatorLibrary({ onClose }: { onClose: () => void }) {
                 onMouseEnter={() => reveal(item.id)}
                 onMouseLeave={() => setHoveredId(null)}
                 onFocus={() => reveal(item.id)}
+                // A template loads its whole setup into Animate and closes the library; a creator, or a template with nothing to recreate, does nothing yet.
+                onClick={() => {
+                  if (!('recreate' in item) || !item.recreate) return
+                  onPick(item.recreate)
+                  onClose()
+                }}
               >
                 <span className="mina-library__number">{toRoman(item.sort_order)}.</span>
                 <span className="mina-library__media">

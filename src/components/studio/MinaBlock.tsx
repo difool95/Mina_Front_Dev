@@ -24,6 +24,8 @@ import {
   BRIEF_PLACEHOLDERS,
   DESCRIBE_MORE_LABEL,
   CONTENT_LIBRARY_PREVIEW_URLS,
+  CONTENT_TEMPLATE_LINE,
+  contentTemplate,
   LIBRARY_PREVIEW_URLS,
   NEED_MATCHA_LABEL,
   NEED_MATCHA_LINE,
@@ -58,6 +60,7 @@ import type {
   AnimateUpload,
   AnimateMediaType,
   BrandMemory,
+  ContentLibraryRecreate,
   PickedBrandMemoryPictures,
   MinaBlockHandle,
   MinaBlockUserBriefHandle,
@@ -696,6 +699,30 @@ export function MinaBlock({
     sayWarning,
   }))
 
+  //////////////////////Animate (Mode)//////////////////////////////
+  /**
+   * A Content Library template replaces Animate's setup: its pictures take the row's place (the user's own
+   * leave R2 as a removal would take them), then its pills and brief. Mina says so in green over the brief,
+   * which shows again once the user clicks it.
+   */
+  const loadContentTemplate = (recreate: ContentLibraryRecreate) => {
+    const template = contentTemplate(recreate)
+
+    for (const entry of latestAnimateUploads.current) deleteUnsent(entry)
+    // A template's picture is not the user's file: marked sent, so removing it leaves it on R2.
+    onAnimateUploads(template.images.map((url) => ({ mediaType: 'image', url, isSent: true })))
+    if (template.ratio) {
+      setRatioIndex(template.ratio.ratioIndex)
+      setIsLandscape(template.ratio.isLandscape)
+    }
+    if (template.resolutionIndex !== null) setResolutionIndex(template.resolutionIndex)
+    if (template.durationSeconds !== null) setDuration(template.durationSeconds)
+    if (template.isSoundOn !== null) setIsSoundOn(template.isSoundOn)
+    userBrief.current?.setupBrief(template.locked, template.brief)
+    setMinaNote({ line: CONTENT_TEMPLATE_LINE, tone: 'info' })
+  }
+  //////////////////////Animate (Mode)//////////////////////////////
+
   //This shows the upload row depending on the mode and the kind of upload selected, if the mode is animate it shows the animate upload row,
   //if the mode is create it shows the create upload row with the selected kind
   const uploadRow = (kind: UploadKind) =>
@@ -846,6 +873,7 @@ export function MinaBlock({
             //Setup the brief with the scene library upload.
             userBrief.current?.setupBrief(SCENE_LIBRARY_BRIEF.locked, SCENE_LIBRARY_BRIEF.brief)
           }}
+          onPickContent={loadContentTemplate}
         />
       )}
       {/* The file input is outside the pills so it can be reused for every pill, it can be put anywhere in the component tree */}

@@ -3,6 +3,7 @@ import type {
   AnimateMediaType,
   AnimateUpload,
   AspectRatio,
+  ContentLibraryRecreate,
   EditTool,
   ErasePoint,
   Fingertip,
@@ -21,6 +22,36 @@ export const SCENE_LIBRARY_BRIEF = {
   brief: 'Replace my product in the scene',
   locked:
     'keep my scene composition, tone, aesthetic, highlights vibe, style, colors, exactly the same dont change my logo or designs',
+}
+
+/** What Mina says over the brief, in green, once a Content Library template is loaded. */
+export const CONTENT_TEMPLATE_LINE = 'Template applied — everything is set for you. Make it yours, then hit Animate.'
+
+/**
+ * A Content Library template (`recreate`) as Animate loads it, the lane always Director:
+ * - the brief, whose part after its "–" line is the locked strip;
+ * - its pictures, the frames first (the first is the start frame), each once;
+ * - the ratio, resolution, duration and sound pills it sets, null for any it has none for (a quality
+ *   such as "pro" is not one of Animate's resolutions).
+ */
+export function contentTemplate({ brief, assets, settings }: ContentLibraryRecreate) {
+  // Renamed from the rows' own keys, which the old system named after its engine.
+  const { kling_start_image_url: startImageUrl, frame_urls: frameUrls = [], frame_reference_image_urls: referenceUrls = [] } = assets
+  const { aspect_ratio: aspectRatio = '', kling_quality: quality, generate_audio: isSoundOn, motion_duration_sec: seconds } = settings
+
+  const [typed = '', ...locked] = brief.split(/\n[–—-]\n/)
+  const [width, height] = aspectRatio.split(':').map(Number)
+  const resolutionIndex = ANIMATE_RESOLUTIONS.indexOf(quality as (typeof ANIMATE_RESOLUTIONS)[number])
+
+  return {
+    brief: typed.trim(),
+    locked: locked.join('\n').trim(),
+    images: [...new Set([...(startImageUrl ? [startImageUrl] : []), ...frameUrls, ...referenceUrls])],
+    ratio: width && height ? ratioPillFor(width, height) : null,
+    resolutionIndex: resolutionIndex === -1 ? null : resolutionIndex,
+    durationSeconds: typeof seconds === 'number' ? clampAnimateDuration(seconds) : null,
+    isSoundOn: typeof isSoundOn === 'boolean' ? isSoundOn : null,
+  }
 }
 
 /** The brief's placeholder, per mode. */

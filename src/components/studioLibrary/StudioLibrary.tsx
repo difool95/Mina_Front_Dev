@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 
+import type { ContentLibraryRecreate } from '@/types'
+
 import { ContentCreatorLibrary } from './ContentCreatorLibrary'
 import { SceneLibrary } from './SceneLibrary'
 
@@ -16,10 +18,13 @@ export function StudioLibrary({
   library,
   onClose,
   onPickScene,
+  onPickContent,
 }: {
   library: 'scene' | 'content'
   onClose: () => void
   onPickScene: (url: string) => void
+  /** A Content Library template, to recreate in Animate. */
+  onPickContent: (recreate: ContentLibraryRecreate) => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
 
@@ -29,7 +34,7 @@ export function StudioLibrary({
 
   return (
     <dialog ref={dialog} className="mina-library" onClose={onClose}>
-      {library === 'scene' ? <SceneLibrary onClose={onClose} onPick={onPickScene} /> : <ContentCreatorLibrary onClose={onClose} />}
+      {library === 'scene' ? <SceneLibrary onClose={onClose} onPick={onPickScene} /> : <ContentCreatorLibrary onClose={onClose} onPick={onPickContent} />}
     </dialog>
   )
 }
