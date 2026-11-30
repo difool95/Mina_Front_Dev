@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { useLongPress } from '@/hooks/useLongPress'
-import { BRAND_MEMORY_PILL_HOLD_MS, BRAND_MEMORY_PILL_TOOLTIP } from '@/lib/brandMemory'
+import { BRAND_MEMORY_PILL_HOLD_MS, BRAND_MEMORY_PILL_MAX_SHOWN, BRAND_MEMORY_PILL_TOOLTIP } from '@/lib/brandMemory'
 import { cfImage, imageWidthFor } from '@/lib/media'
 import type { BrandMemory } from '@/types'
 
 import './MinaBlockPills.css'
 
 /**
- * "Using" and the first brand memory the brief uses (with "+N" for the
- * others). A click opens every memory, ticked ones first, where a click ticks
+ * The covers of the first four brand memories the brief uses ("+N" for the
+ * rest), then "Using" and their names, or "your branding assets" once there
+ * are four or more. A click opens every memory, ticked ones first, where a click ticks
  * or unticks one. Holding the pill turns brand memory off, which greys it,
  * and holding it again turns it back on.
  */
@@ -32,8 +33,8 @@ export function MinaBlockBrandMemoryPill({
   const hold = useLongPress(BRAND_MEMORY_PILL_HOLD_MS)
   const [isOpen, setIsOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
-  // Undefined once every memory is unticked: the pill then asks for one.
-  const first = ticked[0]
+  const shown = ticked.slice(0, BRAND_MEMORY_PILL_MAX_SHOWN)
+  const hiddenCount = ticked.length - shown.length
 
   useEffect(() => {
     if (!isOpen) return
@@ -67,14 +68,26 @@ export function MinaBlockBrandMemoryPill({
         // A hold must not also open the list, and an off pill has nothing to choose.
         onClick={() => !hold.wasHeld() && !isOff && setIsOpen((wasOpen) => !wasOpen)}
       >
-        {/* A "+" like the upload pills' while nothing is ticked. */}
-        <span className="mina-pills__icon comment" aria-hidden="true">
-          {first ? <img src={cfImage(first.mg_mma_vars.thumb_url, imageWidthFor(22))} alt="" draggable={false} /> : '+'}
-        </span>
-        <span className="mina-pills__muted comment muted">{first ? 'Using' : 'Pick'}</span>
+        {shown.length ? (
+          <span className="mina-pills__covers" aria-hidden="true">
+            {shown.map((memory) => (
+              <span key={memory.mg_id} className="mina-pills__icon">
+                <img src={cfImage(memory.mg_mma_vars.thumb_url, imageWidthFor(22))} alt="" draggable={false} />
+              </span>
+            ))}
+          </span>
+        ) : (
+          // A "+" like the upload pills' while nothing is ticked.
+          <span className="mina-pills__icon comment" aria-hidden="true">
+            +
+          </span>
+        )}
+        {hiddenCount > 0 && <span className="comment muted">+{hiddenCount}</span>}
+        <span className="mina-pills__muted comment muted">{shown.length ? 'Using' : 'Pick'}</span>
         <span className="comment">
-          {first ? first.mg_mma_vars.name : 'your branding assets'}
-          {ticked.length > 1 && ` +${ticked.length - 1}`}
+          {shown.length && ticked.length < BRAND_MEMORY_PILL_MAX_SHOWN
+            ? ticked.map((memory) => memory.mg_mma_vars.name).join(' & ')
+            : 'your branding assets'}
         </span>
       </button>
 

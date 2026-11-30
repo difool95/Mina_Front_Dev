@@ -123,6 +123,9 @@ export const BRAND_MEMORY_DROP_HINT =
 /** How long the studio's "Using" pill is held to turn brand memory off, or back on. */
 export const BRAND_MEMORY_PILL_HOLD_MS = 500
 
+/** The studio's "Using" pill shows this many covers, then "+N"; from this many memories on it says "your branding assets" instead of their names. */
+export const BRAND_MEMORY_PILL_MAX_SHOWN = 4
+
 /** Shown when hovering the studio's "Using" pill, on and off. */
 export const BRAND_MEMORY_PILL_TOOLTIP = {
   on: 'Click to choose · Hold to turn brand memory off',

@@ -116,6 +116,12 @@
   position: relative;
 }
 
+/* The ticked memories' covers sit closer to each other than to the pill's text. */
+.mina-pills__covers {
+  display: flex;
+  gap: var(--mina-space-3);
+}
+
 /* Brand memory turned off from a hold: the pill stays, faded, to be held on again. */
 .mina-pills__pill[data-off] {
   opacity: var(--mina-opacity-muted);
