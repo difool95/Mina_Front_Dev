@@ -16,6 +16,7 @@ import {
   ANIMATE_UPLOAD_ACCEPT,
   ADD_FRAME_LABEL,
   mediaDuration,
+  ratioPillFor,
   nextAnimateDuration,
   isAnimateMedia,
   ANIMATE_UPLOAD_LIMITS,
@@ -45,6 +46,7 @@ import { useImportPromptFile } from '@/hooks/usePromptFiles'
 import { useDeleteStudioImage, useUploadStudioImage } from '@/hooks/useStudioUploads'
 import { pickCreatePictures } from '@/lib/brandMemory'
 import {
+  imageFrame,
   prepareStudioImage,
   prepareStudioAudio,
   prepareStudioVideo,
@@ -235,7 +237,17 @@ export function MinaBlock({
     }
   }
 
-  // Create mode: the picture is prepared, then uploaded under its pill.
+  const [ratioIndex, setRatioIndex] = useState(() => studioSession.read().ratioIndex ?? 0)
+  const [isLandscape, setIsLandscape] = useState(() => studioSession.read().isLandscape ?? false)
+  useEffect(() => studioSession.save({ ratioIndex, isLandscape }), [ratioIndex, isLandscape])
+  // A scene or a start frame sets the pill to its own shape; the user can still change it after.
+  const followRatio = ({ width, height }: { width: number; height: number }) => {
+    const pill = ratioPillFor(width, height)
+    setRatioIndex(pill.ratioIndex)
+    setIsLandscape(pill.isLandscape)
+  }
+
+  // Create mode: the picture is prepared, then uploaded under its pill. A scene sets the ratio pill to its shape.
   const uploadFile = async (kind: UploadKind, file: File) => {
     let image: Blob
     try {
@@ -244,6 +256,7 @@ export function MinaBlock({
       sayWarning((error as Error).message)
       return
     }
+    if (kind === 'scene') void imageFrame(image).then(followRatio)
     await sendUpload<StudioUpload>(
       onUploads,
       () => latestUploads.current,
@@ -331,6 +344,8 @@ export function MinaBlock({
         if (picked.length > room) sayWarning(UPLOAD_ERRORS.full(ANIMATE_UPLOAD_LIMITS[mediaType]))
 
         let secondsLeft = ANIMATE_MEDIA.maxTotalSeconds - listed.reduce((sum, entry) => sum + (entry.seconds ?? 0), 0)
+        // The start frame (the row's first picture, when there is no video) sets the ratio pill to its shape.
+        let isStartFrame = !latestAnimateUploads.current.some((entry) => entry.mediaType !== 'audio')
 
         for (const file of picked.slice(0, Math.max(0, room))) {
           let blob: Blob
@@ -339,6 +354,8 @@ export function MinaBlock({
           try {
             if (mediaType === 'image') {
               blob = await prepareStudioImage(file)
+              if (isStartFrame) void imageFrame(blob).then(followRatio)
+              isStartFrame = false
             } else {
               if (secondsLeft < ANIMATE_MEDIA.minSeconds) {
                 sayWarning(UPLOAD_ERRORS.noTimeLeft(mediaType))
@@ -348,6 +365,8 @@ export function MinaBlock({
               blob = prepared.blob
               seconds = prepared.seconds
               frame = { width: prepared.width, height: prepared.height }
+              // The render keeps a video's own shape, so the pill shows it.
+              if (prepared.width && prepared.height) followRatio({ width: prepared.width, height: prepared.height })
               secondsLeft -= seconds
               if (prepared.change) sayWarning(UPLOAD_ERRORS[prepared.change](mediaType, file.name))
             }
@@ -509,9 +528,6 @@ export function MinaBlock({
   const lane = STILL_LANES[laneIndex]!
   useEffect(() => studioSession.save({ lane: lane.lane }), [lane])
   // Shared by both modes' pills, and kept in sessionStorage like the lane.
-  const [ratioIndex, setRatioIndex] = useState(() => studioSession.read().ratioIndex ?? 0)
-  const [isLandscape, setIsLandscape] = useState(() => studioSession.read().isLandscape ?? false)
-  useEffect(() => studioSession.save({ ratioIndex, isLandscape }), [ratioIndex, isLandscape])
   const ratioPill = (
     <MinaBlockRatioPill
       ratioIndex={ratioIndex}
@@ -820,6 +836,7 @@ export function MinaBlock({
           onClose={() => setOpenLibrary(null)}
           onPickScene={(url) => {
             onUploads((list) => [...list, { kind: 'scene', url, origin: 'scene_library' }])
+            void imageFrame(url).then(followRatio)
             //Setup the brief with the scene library upload.
             userBrief.current?.setupBrief(SCENE_LIBRARY_BRIEF.locked, SCENE_LIBRARY_BRIEF.brief)
           }}

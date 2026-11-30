@@ -515,3 +515,20 @@ export function fingertipAt(x: number, y: number, isVideo = false): Fingertip | 
 
 /////////////////////////THESE ARE FOR THE STUDIO'S RIGHT PANEL FINGERTIPS CONSTANTS THAT WE USE TO KNOW WHICH FINGERTIP IS BEING INTERACTED WITH WHEN WE ARE HOVERING./////////////////////////
 
+/**
+ * The ratio pill closest to a `width` × `height` picture or video, portrait or landscape: the studio sets it
+ * when a scene or a start frame is chosen, so the result keeps that file's shape. Shapes are compared on a
+ * log scale, so 2:1 and 1:2 are as far from 1:1.
+ */
+export function ratioPillFor(width: number, height: number) {
+  const shape = (ratio: string) => {
+    const [w, h] = ratio.split(':').map(Number)
+    return Math.abs(Math.log(w! / h!) - Math.log(width / height))
+  }
+  const pills = STUDIO_RATIOS.flatMap(({ value }, ratioIndex) => [
+    { ratioIndex, isLandscape: false, distance: shape(value) },
+    { ratioIndex, isLandscape: true, distance: shape(value.split(':').reverse().join(':')) },
+  ])
+
+  return pills.reduce((best, pill) => (pill.distance < best.distance ? pill : best))
+}

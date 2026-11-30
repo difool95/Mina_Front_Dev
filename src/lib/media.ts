@@ -460,3 +460,17 @@ function holdLastFrame(end: number, until: number) {
   }
 }
 //////////////////////Animate (Mode)//////////////////////////////
+
+/** A picture's size, from its file or its URL (a scene library picture). */
+export async function imageFrame(source: Blob | string) {
+  if (typeof source !== 'string') {
+    const bitmap = await createImageBitmap(source)
+    bitmap.close()
+    return { width: bitmap.width, height: bitmap.height }
+  }
+
+  const image = new Image()
+  image.src = source
+  await image.decode()
+  return { width: image.naturalWidth, height: image.naturalHeight }
+}
