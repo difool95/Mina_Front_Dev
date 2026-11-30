@@ -536,6 +536,17 @@ export function MinaBlock({
       onFlip={() => setIsLandscape((was) => !was)}
     />
   )
+  // Shared by both modes' pills: the brief reads the same memories in either.
+  const brandMemoryPill = isBrandMemoryPillShown && (
+    <MinaBlockBrandMemoryPill
+      ticked={brandMemory.ticked}
+      dropdown={brandMemory.dropdown}
+      isOff={!isBrandMemoryOn}
+      onTick={brandMemory.tick}
+      onUntick={brandMemory.untick}
+      onHold={() => toggleBrandMemory(true)}
+    />
+  )
   //If the image is in the process of being uploaded, the create button is disabled / changes the text to uploading... to prevent the user from starting a generation with incomplete or missing uploads.
   const isCreateUploading = uploads.some((entry) => entry.isUploading)
   //////////////////////Animate (Mode)//////////////////////////////
@@ -737,6 +748,7 @@ export function MinaBlock({
             onToggleSound={() => setIsSoundOn((was) => !was)}
             onOpenFilePicker={openAnimatePicker}
             ratioPill={ratioPill}
+            brandMemoryPill={brandMemoryPill}
           />
           //////////////////////Animate (Mode)//////////////////////////////
         ) : (
@@ -748,18 +760,7 @@ export function MinaBlock({
             laneLabel={lane.label}
             onNextLane={() => setLaneIndex((index) => (index + 1) % STILL_LANES.length)}
             ratioPill={ratioPill}
-            brandMemoryPill={
-              isBrandMemoryPillShown && (
-                <MinaBlockBrandMemoryPill
-                  ticked={brandMemory.ticked}
-                  dropdown={brandMemory.dropdown}
-                  isOff={!isBrandMemoryOn}
-                  onTick={brandMemory.tick}
-                  onUntick={brandMemory.untick}
-                  onHold={() => toggleBrandMemory(true)}
-                />
-              )
-            }
+            brandMemoryPill={brandMemoryPill}
           />
         ))}
       <div ref={brief} className="mina-block__brief" onFocus={openLong}>

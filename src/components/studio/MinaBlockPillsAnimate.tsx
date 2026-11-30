@@ -26,6 +26,7 @@ export function MinaBlockPillsAnimate({
   onToggleSound,
   onOpenFilePicker,
   ratioPill,
+  brandMemoryPill,
 }: {
   animateUploads: AnimateUpload[]
   resolution: (typeof ANIMATE_RESOLUTIONS)[number]
@@ -42,6 +43,8 @@ export function MinaBlockPillsAnimate({
   /** Opens the file picker, as the upload row's "+" does. */
   onOpenFilePicker: () => void
   ratioPill: ReactNode
+  /** Built by `MinaBlock`, which reads the brief; absent while no brand memory is in play. */
+  brandMemoryPill: ReactNode
 }) {
   // Shared by the resolution and duration pills, and follows both.
   const costTooltip = `${animateCost('director', resolution, duration)} matcha (${duration}s, Director, ${resolution})`
@@ -145,6 +148,7 @@ export function MinaBlockPillsAnimate({
       </span>
 
       {ratioPill}
+      {brandMemoryPill}
     </div>
   )
 }
