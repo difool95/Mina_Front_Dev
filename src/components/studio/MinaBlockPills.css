@@ -1,4 +1,8 @@
 .mina-pills {
+  /* Above the brief: the pills' entrance keeps a transform, which makes each pill a layer of its own,
+     and the brief after them would otherwise paint over their tooltips and the memory list. */
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
