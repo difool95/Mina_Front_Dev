@@ -54,6 +54,40 @@ const FINGERTIPS_LINES: Record<MmaStatus, string[][]> = {
   prompting: [['rewriting the prompt around your note'], PROMPTING],
 }
 
+/**
+ * An Animate's own lines where a video differs from a still: bringing it to life, watching and listening to
+ * the files, writing a shot list, and a render that takes minutes. The acknowledgements, the failure and the
+ * chitchat are a Create's.
+ */
+const ANIMATE_LINES: Record<MmaStatus, string[][]> = {
+  ...MINA_LINES,
+  progressing: [['nice lets bring it to life', 'okay animating this for you', 'lets make it move']],
+  scanning: [
+    [
+      'watching your clip frame by frame so nothing slips past me',
+      'deciding what should move and what should stay perfectly still',
+      'listening to your audio twice because the first listen is just for the vibe',
+    ],
+  ],
+  prompting: [
+    SCANNED,
+    ['writing the shot list now second by second', 'planning every cut so the edit has a rhythm'],
+    [
+      'one camera move per shot because two at once is just chaos',
+      'deciding where each cut lands so the motion feels on purpose',
+      'making sure nothing vanishes between shots because props have feelings too',
+    ],
+  ],
+  generating: [
+    ['the camera is rolling now', 'rendering your video'],
+    [
+      'videos take a few minutes so stay with me this is the slow beautiful part',
+      'syncing the motion and the sound so they land together',
+    ],
+  ],
+  done: [['saved it for you', 'your clip is ready', 'done']],
+}
+
 const CHITCHAT = [
   // creative-industry fun facts
   'fun fact the color of the year is basically a mood the whole design world agrees to have together',
@@ -108,8 +142,8 @@ const CHITCHAT = [
  * in this generation, so chitchat only repeats once all of it has been used.
  */
 export function minaLine(status: MmaStatus, nth: number, shown: string[], flow: MinaFlow = 'create') {
-  // The edit tools (fingertips) have their own lines; a Create uses the usual ones.
-  const linesByStatus = flow === 'fingertips' ? FINGERTIPS_LINES : MINA_LINES
+  // The edit tools (fingertips) and Animate have their own lines; a Create uses the usual ones.
+  const linesByStatus = flow === 'fingertips' ? FINGERTIPS_LINES : flow === 'animate' ? ANIMATE_LINES : MINA_LINES
 
   // The groups of lines for the step the generation is on, e.g. prompting: [SCANNED, ONE_SHOT, PROMPTING].
   const stepGroups = linesByStatus[status]

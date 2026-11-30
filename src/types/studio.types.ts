@@ -43,8 +43,8 @@ export interface MinaBlockHandle {
   sayWarning: (line: string) => void
 }
 
-/** What Mina is talking about while she types in the brief: a Create, or an edit tool (fingertips). */
-export type MinaFlow = 'create' | 'fingertips'
+/** What Mina is talking about while she types in the brief: a Create, an Animate, or an edit tool (fingertips). */
+export type MinaFlow = 'create' | 'animate' | 'fingertips'
 
 /** What an edit tool is sent (`POST /api/fingertips/<tool>`). */
 export interface FingertipsRequest {

@@ -309,7 +309,7 @@ export function StudioPage() {
             onAnimateUploads={setAnimateUploads}
             //////////////////////Animate (Mode)//////////////////////////////
             minaStatus={minaStatus}
-            minaFlow={isEditing ? 'fingertips' : 'create'}
+            minaFlow={isEditing ? 'fingertips' : mode}
             onMinaEnd={endMina}
           />
         </main>
