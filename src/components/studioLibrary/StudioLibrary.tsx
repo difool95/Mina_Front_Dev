@@ -19,12 +19,15 @@ export function StudioLibrary({
   onClose,
   onPickScene,
   onPickContent,
+  onPickCreator,
 }: {
   library: 'scene' | 'content'
   onClose: () => void
   onPickScene: (url: string) => void
   /** A Content Library template, to recreate in Animate. */
   onPickContent: (recreate: ContentLibraryRecreate) => void
+  /** A Creators Library picture, to set as Animate's first frame. */
+  onPickCreator: (url: string) => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
 
@@ -34,7 +37,7 @@ export function StudioLibrary({
 
   return (
     <dialog ref={dialog} className="mina-library" onClose={onClose}>
-      {library === 'scene' ? <SceneLibrary onClose={onClose} onPick={onPickScene} /> : <ContentCreatorLibrary onClose={onClose} onPick={onPickContent} />}
+      {library === 'scene' ? <SceneLibrary onClose={onClose} onPick={onPickScene} /> : <ContentCreatorLibrary onClose={onClose} onPickContent={onPickContent} onPickCreator={onPickCreator} />}
     </dialog>
   )
 }

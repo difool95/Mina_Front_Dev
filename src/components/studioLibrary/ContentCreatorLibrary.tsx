@@ -20,10 +20,13 @@ import type { ContentLibraryItem, ContentLibraryRecreate, CreatorLibraryItem } f
 
 export function ContentCreatorLibrary({
   onClose,
-  onPick,
+  onPickContent,
+  onPickCreator,
 }: {
   onClose: () => void
-  onPick: (recreate: ContentLibraryRecreate) => void
+  onPickContent: (recreate: ContentLibraryRecreate) => void
+  /** A creator's picture, to open the video as its first frame. */
+  onPickCreator: (url: string) => void
 }) {
   const { data: contents = NO_LIBRARY_ITEMS } = useContentLibrary()
   const { data: creators = NO_LIBRARY_ITEMS } = useCreatorLibrary()
@@ -150,10 +153,15 @@ export function ContentCreatorLibrary({
                 onMouseEnter={() => reveal(item.id)}
                 onMouseLeave={() => setHoveredId(null)}
                 onFocus={() => reveal(item.id)}
-                // A template loads its whole setup into Animate and closes the library; a creator, or a template with nothing to recreate, does nothing yet.
+                // A template loads its whole setup into Animate, a creator becomes its first frame; either closes the library.
+                // A template with nothing to recreate does nothing.
                 onClick={() => {
-                  if (!('recreate' in item) || !item.recreate) return
-                  onPick(item.recreate)
+                  if ('recreate' in item) {
+                    if (!item.recreate) return
+                    onPickContent(item.recreate)
+                  } else {
+                    onPickCreator(item.url)
+                  }
                   onClose()
                 }}
               >

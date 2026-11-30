@@ -721,6 +721,21 @@ export function MinaBlock({
     userBrief.current?.setupBrief(template.locked, template.brief)
     setMinaNote({ line: CONTENT_TEMPLATE_LINE, tone: 'info' })
   }
+
+  /**
+   * A Creators Library picture becomes Animate's first frame, as a scene pick sets Create's scene: first in
+   * the row (the start frame), the rest staying as they were, and the ratio pill following its shape.
+   * Picked again, it only moves back to the front. Not the user's file: marked sent, so removing it leaves it on R2.
+   */
+  const setFirstFrame = (url: string) => {
+    const listed = latestAnimateUploads.current
+    const isListed = listed.some((entry) => entry.url === url)
+    const imageCount = listed.filter((entry) => entry.mediaType === 'image').length
+    if (!isListed && imageCount >= ANIMATE_UPLOAD_LIMITS.image) return sayWarning(UPLOAD_ERRORS.full(ANIMATE_UPLOAD_LIMITS.image))
+
+    onAnimateUploads((list) => [{ mediaType: 'image', url, isSent: true }, ...list.filter((entry) => entry.url !== url)])
+    void imageFrame(url).then(followRatio)
+  }
   //////////////////////Animate (Mode)//////////////////////////////
 
   //This shows the upload row depending on the mode and the kind of upload selected, if the mode is animate it shows the animate upload row,
@@ -874,6 +889,7 @@ export function MinaBlock({
             userBrief.current?.setupBrief(SCENE_LIBRARY_BRIEF.locked, SCENE_LIBRARY_BRIEF.brief)
           }}
           onPickContent={loadContentTemplate}
+          onPickCreator={setFirstFrame}
         />
       )}
       {/* The file input is outside the pills so it can be reused for every pill, it can be put anywhere in the component tree */}
