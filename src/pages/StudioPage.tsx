@@ -118,6 +118,15 @@ export function StudioPage() {
       { onSuccess: () => setAnimateUploads((list) => list.map((entry) => ({ ...entry, isSent: true }))) },
     )
   }
+  // Followed until it ends, like a Create: the brand memories it sent but did not use are then unticked in the pill.
+  const animateProgress = useGenerationStatus(startAnimate.data?.generationId, session?.user.id)
+  const resetAnimate = startAnimate.reset
+  useEffect(() => {
+    if (!animateProgress || !hasEnded(animateProgress.status)) return
+
+    if (animateProgress.unusedMemoryIds.length) block.current?.untickMemories(animateProgress.unusedMemoryIds)
+    resetAnimate()
+  }, [animateProgress, resetAnimate])
   //////////////////////Animate (Mode)//////////////////////////////
 
   // ─── Edit tools (fingertips) ────────────────────────────────────────────
