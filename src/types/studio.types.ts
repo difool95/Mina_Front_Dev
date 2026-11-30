@@ -1,3 +1,5 @@
+import type { PickedBrandMemoryPictures } from './brandMemory.types'
+
 export type StudioMode = 'create' | 'animate'
 
 /** Right Studio bottom bar tools */
@@ -119,10 +121,15 @@ export interface AnimateRequest {
   /** `width` and `height` only when the studio measured them. */
   videos: { url: string; seconds: number; width?: number; height?: number }[]
   audios: { url: string; seconds: number }[]
+  /** The brand memories in use, as references only: never a frame. */
+  brandMemories: PickedBrandMemoryPictures[]
 }
 
-/** The part of an Animate the prompt block holds: its pills and its files. */
-export type AnimatePicked = Pick<AnimateRequest, 'isSoundOn' | 'resolution' | 'durationSeconds' | 'images' | 'videos' | 'audios'>
+/** The part of an Animate the prompt block holds: its pills, its files and the brand memories in use. */
+export type AnimatePicked = Pick<
+  AnimateRequest,
+  'isSoundOn' | 'resolution' | 'durationSeconds' | 'images' | 'videos' | 'audios' | 'brandMemories'
+>
 //////////////////////Animate (Mode)//////////////////////////////
 
 /** Create mode's settings, kept in sessionStorage so a refresh does not lose them. */

@@ -172,6 +172,9 @@ export function animateCost(lane: AnimateLane, resolution: (typeof ANIMATE_RESOL
 /** How many files of each media type Animate's upload row holds. */
 export const ANIMATE_UPLOAD_LIMITS: Record<AnimateMediaType, number> = { image: 30, video: 10, audio: 10 }
 
+/** The most brand memory pictures an Animate sends: step 2 reads every one, so it is kept to Create's limit. */
+export const ANIMATE_MAX_MEMORY_PICTURES = 14
+
 /** What Animate's file picker offers. */
 export const ANIMATE_UPLOAD_ACCEPT = 'image/*,video/*,audio/*'
 

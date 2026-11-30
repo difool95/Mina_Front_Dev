@@ -44,7 +44,7 @@ import { useBrandMemoryOn, useSetBrandMemoryOn } from '@/hooks/useAccounts'
 import { useBrandMemoryPicks } from '@/hooks/useBrandMemoryPicks'
 import { useImportPromptFile } from '@/hooks/usePromptFiles'
 import { useDeleteStudioImage, useUploadStudioImage } from '@/hooks/useStudioUploads'
-import { pickCreatePictures } from '@/lib/brandMemory'
+import { pickAnimatePictures, pickCreatePictures } from '@/lib/brandMemory'
 import {
   imageFrame,
   prepareStudioImage,
@@ -516,6 +516,11 @@ export function MinaBlock({
         return width && height ? { ...video, width, height } : video
       }),
       audios: timed('audio'),
+      // Empty while brand memory is off, as for Create.
+      brandMemories: pickAnimatePictures(
+        memoriesInUse.filter((memory) => !isGuessed(memory)),
+        memoriesInUse.filter(isGuessed),
+      ),
     }
   }
   const startAnimate = () => onAnimate(animatePicked())

@@ -7,7 +7,7 @@ import type {
   UploadKind,
 } from '@/types'
 
-import { CREATE_MAX_PICTURES } from './studio'
+import { ANIMATE_MAX_MEMORY_PICTURES, CREATE_MAX_PICTURES } from './studio'
 
 /** The categories the panel's dropdown offers, in its order. */
 export const BRAND_MEMORY_CATEGORIES: { category: BrandMemoryCategory; label: string }[] = [
@@ -111,6 +111,15 @@ export function pickCreatePictures(uploads: StudioUpload[], chosen: BrandMemory[
     brandMemories: [...chosenPictures, ...guessedPictures],
     isOverLimit: offered > CREATE_MAX_PICTURES,
   }
+}
+
+//The brand memory pictures an Animate sends, as references beside its own files: the chosen memories first (covers, then
+//their other pictures), then the guessed one, up to ANIMATE_MAX_MEMORY_PICTURES. The uploads keep their own room.
+export function pickAnimatePictures(chosen: BrandMemory[], guessed: BrandMemory[]) {
+  const chosenPictures = pickBrandMemoryPictures(chosen, ANIMATE_MAX_MEMORY_PICTURES)
+  const placesLeft = ANIMATE_MAX_MEMORY_PICTURES - chosenPictures.reduce((sum, entry) => sum + entry.images.length, 0)
+
+  return [...chosenPictures, ...pickBrandMemoryPictures(guessed, placesLeft)]
 }
 
 /** Shown when hovering a memory in the bar. */
