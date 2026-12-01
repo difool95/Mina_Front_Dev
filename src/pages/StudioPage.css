@@ -177,6 +177,11 @@
   object-fit: contain;
 }
 
+/* Crop has nothing around the video to show, so the video takes nearly the whole stage. */
+.mina-studio__alone--crop {
+  padding: var(--mina-space-s);
+}
+
 /* Crop: the frame is the video's own shape, with nothing around it to fill, and keeps
    the tint of the window below inside it. */
 .mina-studio__frame--crop {

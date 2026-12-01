@@ -170,7 +170,7 @@ export function RightStudioPanel({
               // Crop shows the video alone, whole, in a frame of its own shape, the part the picked ratio keeps
               // outlined over it and the rest tinted. No controls: it just plays, looping. Hidden until the video
               // has told its shape.
-              <div className="mina-studio__alone">
+              <div className="mina-studio__alone mina-studio__alone--crop">
                 <div
                   className="mina-studio__frame mina-studio__frame--crop"
                   style={{ '--ratio': videoRatio ?? 1, visibility: videoRatio ? undefined : 'hidden' } as CSSProperties}
