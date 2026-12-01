@@ -9,14 +9,14 @@ import { RightStudioPanel } from '@/components/studio/RightStudioPanel'
 import { RoleTagCard } from '@/components/RoleTagCard'
 import { useAccountSetup } from '@/hooks/useAccounts'
 import { useCustomerCredits } from '@/hooks/useCustomerCredits'
-import { useFingertipsStatuses, useStartFingertips, useStartGif } from '@/hooks/useFingertips'
+import { useFingertipsStatuses, useStartCrop, useStartFingertips, useStartGif } from '@/hooks/useFingertips'
 import { useDownloadMedia, useGenerationStatus, useStartAnimateGeneration, useStartStillGeneration } from '@/hooks/useGenerations'
 import { MINA_LOGO_URL } from '@/lib/constants'
 import { hasEnded, minaLine } from '@/lib/minaBrief'
 import { studioSession } from '@/lib/sessionStorage/studioSession'
 import { FINGERTIPS_MATCHAS, GIF_FILENAME, NEED_MATCHA_LINE, STILL_LANES, STUDIO_RATIOS, studioRatio, withScene } from '@/lib/studio'
 import { useAuth } from '@/providers/AuthProvider'
-import type { AspectRatio, EditTool, GifRequest, GenerationProgress, PickedBrandMemoryPictures, MinaBlockHandle, MmaStatus, StudioMode, StudioUpload } from '@/types'
+import type { AspectRatio, CropRequest, EditTool, GifRequest, GenerationProgress, PickedBrandMemoryPictures, MinaBlockHandle, MmaStatus, StudioMode, StudioUpload } from '@/types'
 import type { AnimatePicked, AnimateUpload } from '@/types'
 
 import './StudioPage.css'
@@ -202,6 +202,15 @@ export function StudioPage() {
     startGif.mutate({ token: session.access_token, videoUrl, width })
   }
 
+  // Edit Crop on a video: free, followed like an edit, the cropped video joining the carousel once made.
+  const startCrop = useStartCrop()
+  const cropId = startCrop.data?.generationId
+  const cropProgress = useGenerationStatus(cropId, session?.user.id)
+  const makeCrop = (crop: CropRequest) => {
+    if (!session || minaStatus) return
+    startCrop.mutate({ token: session.access_token, ...crop })
+  }
+
   // ─── Shared by both (Edit tools + Create) ───
   //We get the generations from the studio session storage and set them to the state variable generations.
   const [generations, setGenerations] = useState<string[]>(() => studioSession.read().generations ?? [])
@@ -217,6 +226,9 @@ export function StudioPage() {
   } else if (gifId) {
     // Edit GIF: Mina talks about the GIF.
     running = gifProgress
+  } else if (cropId) {
+    // Edit Crop: Mina talks about the crop.
+    running = cropProgress
   } else if (allIds.length) {
     // Vectorize All: Mina talks about one of its generations at a time.
     if (allWorking !== -1) {
@@ -261,6 +273,7 @@ export function StudioPage() {
     startGeneration.reset()
     startEdit.reset()
     startGif.reset()
+    startCrop.reset()
   }
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   // Mina types in the brief from the click until the generation has ended and she has said so;
@@ -268,7 +281,7 @@ export function StudioPage() {
   // A Create or a Tweak was clicked (the request is on its way) or is running (it has an id to poll).
   const isCreating = startGeneration.isPending || Boolean(generationId)
   //All the variables are reset once the generation has ended and EndMina is called.
-  const isEditing = startEdit.isPending || Boolean(editId) || allIds.length > 0 || startGif.isPending || Boolean(gifId)
+  const isEditing = startEdit.isPending || Boolean(editId) || allIds.length > 0 || startGif.isPending || Boolean(gifId) || startCrop.isPending || Boolean(cropId)
 
   let minaStatus: MmaStatus | undefined
   if (isCreating || isEditing) {
@@ -372,6 +385,9 @@ export function StudioPage() {
         onGif={makeGif}
         // The GIF being made (its video and width), from the click until Mina has said it is done.
         gifRun={startGif.isPending || gifId ? startGif.variables : undefined}
+        onCrop={makeCrop}
+        // The video being cropped, from the click until Mina has said it is done.
+        croppingUrl={startCrop.isPending || cropId ? startCrop.variables?.videoUrl : undefined}
         //we delete the upload from the uploads state and also remove it from the generations state. This ensures that the deleted upload is no longer displayed in the right studio panel
         //and is not available for use in the generation process.
         onRemove={(url) => {

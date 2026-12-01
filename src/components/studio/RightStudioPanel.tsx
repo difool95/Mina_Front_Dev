@@ -17,11 +17,11 @@ import {
   ERASE_HINT,
   PANEL_UPLOAD_LABELS,
   VIDEO_TOOL_BARS,
-  cropFrame,
+  cropBox,
   studioRatio,
 } from '@/lib/studio'
 import { useAuth } from '@/providers/AuthProvider'
-import type { AnimateUpload, AspectRatio, EditTool, GifRequest, PickedRatio, StudioMode, StudioUpload, VideoToolBar } from '@/types'
+import type { AnimateUpload, AspectRatio, CropRequest, EditTool, GifRequest, PickedRatio, StudioMode, StudioUpload, VideoToolBar } from '@/types'
 
 import { Carousel } from '../Carousel'
 import { RightStudioEditBar } from './RightStudioEditBar'
@@ -45,6 +45,8 @@ export function RightStudioPanel({
   onSetFrame,
   onGif,
   gifRun,
+  onCrop,
+  croppingUrl,
   onRemove,
 }: {
   mode: StudioMode
@@ -73,6 +75,10 @@ export function RightStudioPanel({
   onGif: (videoUrl: string, width: GifRequest['width']) => void
   /** The GIF being made, while one is: its video shows "Editing..." over it, its CTA "Making GIF...". */
   gifRun: GifRequest | undefined
+  /** Edit Crop: the video on show, cut to the box its bar shows. */
+  onCrop: (crop: CropRequest) => void
+  /** The video being cropped, while one is: it shows "Editing..." over it. */
+  croppingUrl: string | undefined
   /** The delete fingertip: takes the picture on show out of the studio. */
   onRemove: (url: string) => void
 }) {
@@ -131,6 +137,8 @@ export function RightStudioPanel({
   // Crop plays the carousel's own copy (the stage's width), so the browser serves it from its cache.
   const stage = useRef<HTMLDivElement>(null)
   const [cropWidth, cropHeight] = studioRatio(crop.ratioIndex, crop.isLandscape).split(':').map(Number)
+  // The box drawn over the video and sent to the API, as fractions of the video.
+  const box = videoRatio ? cropBox(videoRatio, cropWidth! / cropHeight!) : null
   // Editing shows the picture whole, as the zoom fingertip does, and it stays whole after leaving.
   const edit = () => {
     setEditing('menu')
@@ -184,7 +192,7 @@ export function RightStudioPanel({
                     playsInline
                     onLoadedMetadata={(event) => setVideoRatio(event.currentTarget.videoWidth / event.currentTarget.videoHeight)}
                   />
-                  {videoRatio && <div className="mina-studio__crop" style={cropFrame(videoRatio, cropWidth! / cropHeight!)} />}
+                  {box && <div className="mina-studio__crop" style={{ width: `${box.width * 100}%`, height: `${box.height * 100}%` }} />}
                 </div>
               </div>
             ) : editing === 'Erase' && currentUrl ? (
@@ -243,7 +251,9 @@ export function RightStudioPanel({
             )}
             {editing === 'Erase' && <p className="mina-studio__hint comment">{ERASE_HINT}</p>}
             {/* Over the video being edited only, until the edit is done. */}
-            {gifRun && gifRun.videoUrl === currentUrl && <p className="mina-studio__editing comment">{EDITING_LABEL}</p>}
+            {currentUrl && (gifRun?.videoUrl === currentUrl || croppingUrl === currentUrl) && (
+              <p className="mina-studio__editing comment">{EDITING_LABEL}</p>
+            )}
           </div>
 
           {/* Under the pictures on desktop, over them on a phone (StudioPage.css). */}
@@ -261,6 +271,7 @@ export function RightStudioPanel({
               gifWidth={gifRun?.width}
               crop={crop}
               onCrop={setCrop}
+              onStartCrop={() => currentUrl && box && onCrop({ videoUrl: currentUrl, ...box })}
               pictureCount={shown.length}
               expandRatio={expand}
               onExpandRatio={setExpand}

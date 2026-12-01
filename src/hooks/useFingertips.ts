@@ -3,9 +3,9 @@ import { useEffect } from 'react'
 
 import { GENERATION_POLL_MS, hasEnded } from '@/lib/minaBrief'
 import { queryKeys } from '@/lib/queryKeys'
-import { startFingertips, startGif } from '@/services/fingertips.service'
+import { startCrop, startFingertips, startGif } from '@/services/fingertips.service'
 import { getGenerationStatus } from '@/services/generations.service'
-import type { EditTool, FingertipsRequest, GifRequest, MmaStatus } from '@/types'
+import type { CropRequest, EditTool, FingertipsRequest, GifRequest, MmaStatus } from '@/types'
 
 /**
  * Starts an edit tool on a picture. The balance is fetched again once the API
@@ -25,6 +25,13 @@ export function useStartFingertips(userId: string | undefined) {
 export function useStartGif() {
   return useMutation({
     mutationFn: ({ token, ...body }: GifRequest & { token: string }) => startGif(token, body),
+  })
+}
+
+/** Starts Edit Crop on a video; `useGenerationStatus` follows it from there. Free, so the balance is left alone. */
+export function useStartCrop() {
+  return useMutation({
+    mutationFn: ({ token, ...body }: CropRequest & { token: string }) => startCrop(token, body),
   })
 }
 

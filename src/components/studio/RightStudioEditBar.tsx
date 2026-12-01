@@ -33,6 +33,7 @@ export function RightStudioEditBar({
   gifWidth,
   crop,
   onCrop,
+  onStartCrop,
   pictureCount,
   expandRatio,
   onExpandRatio,
@@ -45,6 +46,8 @@ export function RightStudioEditBar({
   /** Held by the panel, which draws Crop's frame over the video. */
   crop: PickedRatio
   onCrop: (next: PickedRatio) => void
+  /** Crop's CTA: the video on show, cut to the box drawn over it. */
+  onStartCrop: () => void
   /** Edit GIF on the video on show, at this width. */
   onStartGif: (width: GifRequest['width']) => void
   /** The width of the GIF being made, while one is: its CTA says so. */
@@ -163,7 +166,7 @@ export function RightStudioEditBar({
     )
   }
 
-  // Crop: the studio's ratios, then its CTA. The cut itself is not wired yet.
+  // Crop: the studio's ratios, then its CTA.
   if (editing === 'Crop') {
     return (
       <div className="mina-studio__actions mina-studio__actions--edit">
@@ -175,7 +178,7 @@ export function RightStudioEditBar({
             |
           </span>
         </div>
-        <button className="mina-studio__action body-text-button button underline" type="button" disabled={isBusy}>
+        <button className="mina-studio__action body-text-button button underline" type="button" disabled={isBusy} onClick={onStartCrop}>
           Crop
         </button>
       </div>

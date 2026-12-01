@@ -89,13 +89,15 @@ export const GIF_SIZES: { width: GifRequest['width']; label: string }[] = [
 export const VIDEO_TOOL_BARS: VideoToolBar[] = ['GIF', 'Crop']
 
 /**
- * Crop's frame over a video, as a share of the video: as big as fits inside it in the picked ratio,
- * the whole height when the crop is narrower than the video, else the whole width. Ratios are width / height.
+ * Crop's box over a video, as fractions (0 to 1) of the video from its top-left corner, as the API takes it: as big
+ * as fits inside it in the picked ratio, centred, the whole height when the crop is narrower than the video, else
+ * the whole width. Ratios are width / height.
  */
-export function cropFrame(videoRatio: number, cropRatio: number) {
-  return cropRatio < videoRatio
-    ? { width: `${(cropRatio / videoRatio) * 100}%`, height: '100%' }
-    : { width: '100%', height: `${(videoRatio / cropRatio) * 100}%` }
+export function cropBox(videoRatio: number, cropRatio: number) {
+  const width = cropRatio < videoRatio ? cropRatio / videoRatio : 1
+  const height = cropRatio < videoRatio ? 1 : videoRatio / cropRatio
+
+  return { x: (1 - width) / 2, y: (1 - height) / 2, width, height }
 }
 
 /** Over a video while an edit tool works on it. */

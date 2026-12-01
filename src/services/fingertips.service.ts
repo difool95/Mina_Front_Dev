@@ -1,5 +1,5 @@
 import { FINGERTIPS_PATHS } from '@/lib/studio'
-import type { EditTool, FingertipsRequest, GifRequest, StillGenerationResult } from '@/types'
+import type { CropRequest, EditTool, FingertipsRequest, GifRequest, StillGenerationResult } from '@/types'
 
 import { apiPost } from './api.client'
 
@@ -13,6 +13,11 @@ export function startFingertips(token: string, tool: EditTool, body: FingertipsR
   const path = body.imageUrls ? `${FINGERTIPS_PATHS[tool]}-all` : FINGERTIPS_PATHS[tool]
 
   return apiPost<StillGenerationResult & { generationIds?: string[] }>(`/api/fingertips/${path}`, token, body)
+}
+
+/** Starts Edit Crop on a video: free, like the GIF; the studio follows the generation as it does an edit's. */
+export function startCrop(token: string, body: CropRequest) {
+  return apiPost<StillGenerationResult>('/api/fingertips/crop', token, body)
 }
 
 /** Starts Edit GIF on a video: free, so nothing is charged; the studio follows the generation as it does an edit's. */

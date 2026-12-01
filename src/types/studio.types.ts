@@ -78,6 +78,15 @@ export interface FingertipsRequest {
   mask?: string
 }
 
+/** What Edit Crop is sent (`POST /api/fingertips/crop`): the video on show, and the part kept as fractions (0 to 1) of it. */
+export interface CropRequest {
+  videoUrl: string
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
 /** What Edit GIF is sent (`POST /api/fingertips/gif`): the video on show, and the GIF's width in pixels. */
 export interface GifRequest {
   videoUrl: string
