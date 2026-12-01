@@ -370,6 +370,8 @@ export function StudioPage() {
         // Set Frame, on a video: Animate's "Frames & elements", the video first.
         onSetFrame={(url) => block.current?.setFrame(url)}
         onGif={makeGif}
+        // The GIF being made (its video and width), from the click until Mina has said it is done.
+        gifRun={startGif.isPending || gifId ? startGif.variables : undefined}
         //we delete the upload from the uploads state and also remove it from the generations state. This ensures that the deleted upload is no longer displayed in the right studio panel
         //and is not available for use in the generation process.
         onRemove={(url) => {

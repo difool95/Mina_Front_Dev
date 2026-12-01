@@ -5,6 +5,7 @@ import {
   EDIT_PROMPT_PLACEHOLDER,
   EDIT_TOOL_BARS,
   EDIT_TOOL_GROUPS,
+  GIF_MAKING_LABEL,
   GIF_SIZES,
   RATIO_ICONS,
   STUDIO_RATIOS,
@@ -25,6 +26,7 @@ export function RightStudioEditBar({
   isBusy,
   onStartEditTool,
   onStartGif,
+  gifWidth,
   pictureCount,
   expandRatio,
   onExpandRatio,
@@ -36,6 +38,8 @@ export function RightStudioEditBar({
   isVideo: boolean
   /** Edit GIF on the video on show, at this width. */
   onStartGif: (width: GifRequest['width']) => void
+  /** The width of the GIF being made, while one is: its CTA says so. */
+  gifWidth: GifRequest['width'] | undefined
   /** While Mina is busy with a Create or an edit: the tools wait. */
   isBusy: boolean
   /** Starts the tool on the picture on show, or on every picture (`isAll`); false when it did not start. */
@@ -104,7 +108,7 @@ export function RightStudioEditBar({
         disabled={isBusy}
         onClick={() => onStartGif(width)}
       >
-        {label}
+        {gifWidth === width ? GIF_MAKING_LABEL : label}
       </button>
     ))
 

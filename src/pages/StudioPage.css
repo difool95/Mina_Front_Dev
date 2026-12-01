@@ -229,6 +229,18 @@
   }
 }
 
+/* "Editing..." over a video an edit tool is working on: the video fades behind a pale veil.
+   It lets every pointer through, so the carousel still pages and the menu still opens. */
+.mina-studio__editing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  background: color-mix(in srgb, var(--mina-bg) 65%, transparent);
+  pointer-events: none;
+}
+
 .mina-studio__hint {
   position: absolute;
   bottom: 12px;

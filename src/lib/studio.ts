@@ -84,6 +84,12 @@ export const GIF_SIZES: { width: GifRequest['width']; label: string }[] = [
   { width: 1080, label: 'LinkedIn (1080p)' },
 ]
 
+/** Over a video while an edit tool works on it. */
+export const EDITING_LABEL = 'Editing...'
+
+/** The clicked GIF CTA's text while its GIF is being made. */
+export const GIF_MAKING_LABEL = 'Making GIF...'
+
 /** What the GIF is downloaded as once made. */
 export const GIF_FILENAME = 'mina.gif'
 /** Each tool's own bar: its button for every picture in the panel, when it has one, and its call to action. */

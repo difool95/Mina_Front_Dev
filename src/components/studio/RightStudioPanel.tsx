@@ -12,7 +12,7 @@ import {
 } from '@/hooks/useGenerations'
 import { filenameFromUrl, viewerLinkFor } from '@/lib/generations'
 import { AUDIO_ICON_URL, cfImageCarousel, imageWidthFor, isVideoUrl } from '@/lib/media'
-import { ERASE_HINT, PANEL_UPLOAD_LABELS, STUDIO_RATIOS } from '@/lib/studio'
+import { EDITING_LABEL, ERASE_HINT, PANEL_UPLOAD_LABELS, STUDIO_RATIOS } from '@/lib/studio'
 import { useAuth } from '@/providers/AuthProvider'
 import type { AnimateUpload, EditTool, GifRequest, Ratio, StudioMode, StudioUpload } from '@/types'
 
@@ -37,6 +37,7 @@ export function RightStudioPanel({
   onSetScene,
   onSetFrame,
   onGif,
+  gifRun,
   onRemove,
 }: {
   mode: StudioMode
@@ -63,6 +64,8 @@ export function RightStudioPanel({
   onSetFrame: (url: string) => void
   /** Edit GIF: the video on show as a GIF of this width, downloaded once made. */
   onGif: (videoUrl: string, width: GifRequest['width']) => void
+  /** The GIF being made, while one is: its video shows "Editing..." over it, its CTA "Making GIF...". */
+  gifRun: GifRequest | undefined
   /** The delete fingertip: takes the picture on show out of the studio. */
   onRemove: (url: string) => void
 }) {
@@ -198,6 +201,8 @@ export function RightStudioPanel({
               />
             )}
             {editing === 'Erase' && <p className="mina-studio__hint comment">{ERASE_HINT}</p>}
+            {/* Over the video being edited only, until the edit is done. */}
+            {gifRun && gifRun.videoUrl === currentUrl && <p className="mina-studio__editing comment">{EDITING_LABEL}</p>}
           </div>
 
           {/* Under the pictures on desktop, over them on a phone (StudioPage.css). */}
@@ -212,6 +217,7 @@ export function RightStudioPanel({
                 Boolean(currentUrl) && onFingertips(tool, currentUrl!, brief, isAll ? shown : undefined, expandRatio, eraseMask ?? undefined)
               }
               onStartGif={(width) => currentUrl && onGif(currentUrl, width)}
+              gifWidth={gifRun?.width}
               pictureCount={shown.length}
               expandRatio={expandRatio}
               onExpandRatio={setExpandRatio}
