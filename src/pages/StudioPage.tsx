@@ -16,7 +16,7 @@ import { hasEnded, minaLine } from '@/lib/minaBrief'
 import { studioSession } from '@/lib/sessionStorage/studioSession'
 import { FINGERTIPS_MATCHAS, GIF_FILENAME, NEED_MATCHA_LINE, STILL_LANES, STUDIO_RATIOS, studioRatio, withScene } from '@/lib/studio'
 import { useAuth } from '@/providers/AuthProvider'
-import type { EditTool, GifRequest, GenerationProgress, Ratio, PickedBrandMemoryPictures, MinaBlockHandle, MmaStatus, StudioMode, StudioUpload } from '@/types'
+import type { AspectRatio, EditTool, GifRequest, GenerationProgress, PickedBrandMemoryPictures, MinaBlockHandle, MmaStatus, StudioMode, StudioUpload } from '@/types'
 import type { AnimatePicked, AnimateUpload } from '@/types'
 
 import './StudioPage.css'
@@ -149,7 +149,7 @@ export function StudioPage() {
     imageUrl: string,
     brief = '',
     imageUrls?: string[],
-    expandRatio?: Ratio,
+    expandRatio?: AspectRatio,
     eraseMask?: string,
   ) => {
     if (!session || minaStatus) return false

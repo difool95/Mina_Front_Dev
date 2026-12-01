@@ -16,13 +16,12 @@ import {
   EDITING_LABEL,
   ERASE_HINT,
   PANEL_UPLOAD_LABELS,
-  STUDIO_RATIOS,
   VIDEO_TOOL_BARS,
   cropFrame,
   studioRatio,
 } from '@/lib/studio'
 import { useAuth } from '@/providers/AuthProvider'
-import type { AnimateUpload, CropRatio, EditTool, GifRequest, Ratio, StudioMode, StudioUpload, VideoToolBar } from '@/types'
+import type { AnimateUpload, AspectRatio, EditTool, GifRequest, PickedRatio, StudioMode, StudioUpload, VideoToolBar } from '@/types'
 
 import { Carousel } from '../Carousel'
 import { RightStudioEditBar } from './RightStudioEditBar'
@@ -61,7 +60,7 @@ export function RightStudioPanel({
     imageUrl: string,
     brief?: string,
     imageUrls?: string[],
-    expandRatio?: Ratio,
+    expandRatio?: AspectRatio,
     eraseMask?: string,
   ) => boolean
   /** The upload button: in Create it picks the scene, as the "+ Scene" pill does; in Animate it adds media, as the "+" does. */
@@ -124,7 +123,7 @@ export function RightStudioPanel({
   // null is the normal bar. The tools do nothing yet.
   const [editing, setEditing] = useState<EditTool | VideoToolBar | 'menu' | null>(null)
   // Crop's ratio, picked in its bar: the first of the studio's ratios, upright, to start.
-  const [crop, setCrop] = useState<CropRatio>({ ratioIndex: 0, isLandscape: false })
+  const [crop, setCrop] = useState<PickedRatio>({ ratioIndex: 0, isLandscape: false })
   // Crop draws its window over the video, so it needs the video's own shape (width / height), read off the video itself.
   const [videoRatio, setVideoRatio] = useState<number | null>(null)
   const isCropping = editing === 'Crop' && currentUrl
@@ -144,7 +143,9 @@ export function RightStudioPanel({
       !was || was === 'menu' || VIDEO_TOOL_BARS.includes(was as VideoToolBar) === isVideo ? was : 'menu',
     )
   }, [isVideo])
-  const [expandRatio, setExpandRatio] = useState<Ratio>(STUDIO_RATIOS[0]!.value)
+  // Expand's ratio, picked in its bar, and the ratio it is sent with: on its side once held to landscape.
+  const [expand, setExpand] = useState<PickedRatio>({ ratioIndex: 0, isLandscape: false })
+  const expandRatio = studioRatio(expand.ratioIndex, expand.isLandscape)
   // Erase's mask, drawn from the areas on the picture; null until there is one.
   const [eraseMask, setEraseMask] = useState<string | null>(null)
   const [ratioWidth, ratioHeight] = expandRatio.split(':').map(Number)
@@ -261,8 +262,8 @@ export function RightStudioPanel({
               crop={crop}
               onCrop={setCrop}
               pictureCount={shown.length}
-              expandRatio={expandRatio}
-              onExpandRatio={setExpandRatio}
+              expandRatio={expand}
+              onExpandRatio={setExpand}
             />
           ) : (
             <div className="mina-studio__actions">

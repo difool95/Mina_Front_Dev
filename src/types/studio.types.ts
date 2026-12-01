@@ -11,8 +11,8 @@ export type VideoEditTool = 'Erase' | 'Prompt' | '24fps' | '1080p' | 'Crop' | 'G
 /** The video tools that open a bar of their own so far. */
 export type VideoToolBar = Extract<VideoEditTool, 'GIF' | 'Crop'>
 
-/** Crop's ratio: one of the studio's ratios, by its place in STUDIO_RATIOS, turned on its side when landscape. */
-export interface CropRatio {
+/** Expand's or Crop's ratio: one of the studio's ratios, by its place in STUDIO_RATIOS, turned on its side when landscape. */
+export interface PickedRatio {
   ratioIndex: number
   isLandscape: boolean
 }

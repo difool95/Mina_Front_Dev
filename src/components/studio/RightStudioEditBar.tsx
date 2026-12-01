@@ -15,7 +15,7 @@ import {
   studioRatio,
 } from '@/lib/studio'
 import { useLongPress } from '@/hooks/useLongPress'
-import type { CropRatio, EditTool, GifRequest, Ratio, VideoEditTool, VideoToolBar } from '@/types'
+import type { EditTool, GifRequest, PickedRatio, VideoEditTool, VideoToolBar } from '@/types'
 
 /**
  * The right panel's bar while editing: the edit menu, or the bar of the tool
@@ -43,8 +43,8 @@ export function RightStudioEditBar({
   /** A video on show: the menu lists the video tools (Erase, Prompt, 24fps, 1080p, Crop, GIF); GIF and Crop have a bar so far. */
   isVideo: boolean
   /** Held by the panel, which draws Crop's frame over the video. */
-  crop: CropRatio
-  onCrop: (next: CropRatio) => void
+  crop: PickedRatio
+  onCrop: (next: PickedRatio) => void
   /** Edit GIF on the video on show, at this width. */
   onStartGif: (width: GifRequest['width']) => void
   /** The width of the GIF being made, while one is: its CTA says so. */
@@ -56,12 +56,37 @@ export function RightStudioEditBar({
   /** The pictures in the panel, shown on the "all" buttons. */
   pictureCount: number
   /** Held by the panel, which draws Expand's frame in it. */
-  expandRatio: Ratio
-  onExpandRatio: (ratio: Ratio) => void
+  expandRatio: PickedRatio
+  onExpandRatio: (next: PickedRatio) => void
 }) {
   const [prompt, setPrompt] = useState('')
-  // Crop's ratio buttons: a click picks the ratio, a hold flips it to landscape and back, as the studio's ratio pill.
   const hold = useLongPress(RATIO_HOLD_MS)
+
+  // Expand's and Crop's ratio buttons: a click picks a ratio, a hold flips it to landscape and back, as the
+  // studio's ratio pill. The picked one is lit and shown as it is used (16:9 once a 9:16 is held).
+  const ratioButtons = (picked: PickedRatio, onPick: (next: PickedRatio) => void) =>
+    STUDIO_RATIOS.map(({ value }, ratioIndex) => {
+      const isPicked = ratioIndex === picked.ratioIndex
+      const shown = isPicked ? studioRatio(ratioIndex, picked.isLandscape) : value
+
+      return (
+        <button
+          className={`mina-studio__action mina-studio__ratio body-text-button button${isPicked ? '' : ' muted'}`}
+          type="button"
+          key={value}
+          onPointerDown={() => hold.start(() => onPick({ ratioIndex, isLandscape: isPicked ? !picked.isLandscape : true }))}
+          onPointerUp={hold.end}
+          onPointerLeave={hold.end}
+          // A long press on touch would otherwise open the system menu.
+          onContextMenu={(event) => event.preventDefault()}
+          // A hold that flipped the ratio must not also pick it again.
+          onClick={() => !hold.wasHeld() && onPick({ ratioIndex, isLandscape: isPicked && picked.isLandscape })}
+        >
+          <span className="mina-pills__ratio-icon" style={{ '--icon': `url('${RATIO_ICONS[shown]}')` } as CSSProperties} />
+          {shown}
+        </button>
+      )
+    })
 
   //the back button returns the user to the bottom normal bar if the user is in the menu (editting == 'menu') and returns theuser to the menu if the user is in any
   //other editting mode
@@ -138,38 +163,14 @@ export function RightStudioEditBar({
     )
   }
 
-  // Crop: the studio's ratios, the picked one lit and shown as it will be cut (landscape once held), then its CTA.
-  // The cut itself is not wired yet.
+  // Crop: the studio's ratios, then its CTA. The cut itself is not wired yet.
   if (editing === 'Crop') {
     return (
       <div className="mina-studio__actions mina-studio__actions--edit">
         {back}
         {/* The ratios spread over the bar, a separator between them and the CTA. */}
         <div className="mina-studio__tool mina-studio__tool--spread">
-          {STUDIO_RATIOS.map(({ value }, ratioIndex) => {
-            const isPicked = ratioIndex === crop.ratioIndex
-            const shown = isPicked ? studioRatio(ratioIndex, crop.isLandscape) : value
-
-            return (
-              <button
-                className={`mina-studio__action mina-studio__ratio body-text-button button${isPicked ? '' : ' muted'}`}
-                type="button"
-                key={value}
-                onPointerDown={() =>
-                  hold.start(() => onCrop({ ratioIndex, isLandscape: isPicked ? !crop.isLandscape : true }))
-                }
-                onPointerUp={hold.end}
-                onPointerLeave={hold.end}
-                // A long press on touch would otherwise open the system menu.
-                onContextMenu={(event) => event.preventDefault()}
-                // A hold that flipped the ratio must not also pick it again.
-                onClick={() => !hold.wasHeld() && onCrop({ ratioIndex, isLandscape: isPicked && crop.isLandscape })}
-              >
-                <span className="mina-pills__ratio-icon" style={{ '--icon': `url('${RATIO_ICONS[shown]}')` } as CSSProperties} />
-                {shown}
-              </button>
-            )
-          })}
+          {ratioButtons(crop, onCrop)}
           <span className="mina-studio__separator body-text faint" aria-hidden="true">
             |
           </span>
@@ -208,21 +209,7 @@ export function RightStudioEditBar({
             {all} ({pictureCount})
           </button>
         )}
-        {editing === 'Expand' &&
-          STUDIO_RATIOS.map(({ value }) => (
-            <button
-              className={`mina-studio__action mina-studio__ratio body-text-button button${value === expandRatio ? '' : ' muted'}`}
-              type="button"
-              key={value}
-              onClick={() => onExpandRatio(value)}
-            >
-              <span
-                className="mina-pills__ratio-icon"
-                style={{ '--icon': `url('${RATIO_ICONS[value]}')` } as CSSProperties}
-              />
-              {value}
-            </button>
-          ))}
+        {editing === 'Expand' && ratioButtons(expandRatio, onExpandRatio)}
       </div>
       <button
         className="mina-studio__action body-text-button button underline"
