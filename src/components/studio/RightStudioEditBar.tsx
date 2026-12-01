@@ -7,15 +7,11 @@ import {
   EDIT_TOOL_GROUPS,
   GIF_MAKING_LABEL,
   GIF_SIZES,
-  RATIO_HOLD_MS,
   RATIO_ICONS,
   STUDIO_RATIOS,
   VIDEO_EDIT_TOOL_GROUPS,
-  VIDEO_TOOL_BARS,
-  studioRatio,
 } from '@/lib/studio'
-import { useLongPress } from '@/hooks/useLongPress'
-import type { CropRatio, EditTool, GifRequest, Ratio, VideoEditTool, VideoToolBar } from '@/types'
+import type { EditTool, GifRequest, Ratio, VideoEditTool } from '@/types'
 
 /**
  * The right panel's bar while editing: the edit menu, or the bar of the tool
@@ -31,20 +27,15 @@ export function RightStudioEditBar({
   onStartEditTool,
   onStartGif,
   gifWidth,
-  crop,
-  onCrop,
   pictureCount,
   expandRatio,
   onExpandRatio,
 }: {
-  editing: EditTool | VideoToolBar | 'menu'
+  editing: EditTool | 'GIF' | 'menu'
   /** null goes back to the panel's normal bar. */
-  onEditingChange: (next: EditTool | VideoToolBar | 'menu' | null) => void
-  /** A video on show: the menu lists the video tools (Erase, Prompt, 24fps, 1080p, Crop, GIF); GIF and Crop have a bar so far. */
+  onEditingChange: (next: EditTool | 'GIF' | 'menu' | null) => void
+  /** A video on show: the menu lists the video tools (Erase, Prompt, 24fps, 1080p, Crop, GIF); only GIF has a bar yet. */
   isVideo: boolean
-  /** Held by the panel, which draws Crop's frame over the video. */
-  crop: CropRatio
-  onCrop: (next: CropRatio) => void
   /** Edit GIF on the video on show, at this width. */
   onStartGif: (width: GifRequest['width']) => void
   /** The width of the GIF being made, while one is: its CTA says so. */
@@ -60,8 +51,6 @@ export function RightStudioEditBar({
   onExpandRatio: (ratio: Ratio) => void
 }) {
   const [prompt, setPrompt] = useState('')
-  // Crop's ratio buttons: a click picks the ratio, a hold flips it to landscape and back, as the studio's ratio pill.
-  const hold = useLongPress(RATIO_HOLD_MS)
 
   //the back button returns the user to the bottom normal bar if the user is in the menu (editting == 'menu') and returns theuser to the menu if the user is in any
   //other editting mode
@@ -97,14 +86,8 @@ export function RightStudioEditBar({
                 type="button"
                 key={tool}
                 //this line changes the editting mode to the tool that was clicked on (it changes the editing state to the tool that was clicked on)
-                // Of the video tools, only GIF and Crop have a bar of their own yet.
-                onClick={
-                  !isVideo
-                    ? () => onEditingChange(tool as EditTool)
-                    : VIDEO_TOOL_BARS.includes(tool as VideoToolBar)
-                      ? () => onEditingChange(tool as VideoToolBar)
-                      : undefined
-                }
+                // Of the video tools, only GIF has a bar of its own yet.
+                onClick={!isVideo ? () => onEditingChange(tool as EditTool) : tool === 'GIF' ? () => onEditingChange('GIF') : undefined}
               >
                 {tool}
               </button>
@@ -134,49 +117,6 @@ export function RightStudioEditBar({
         {back}
         <div className="mina-studio__tool">{email}</div>
         {linkedIn}
-      </div>
-    )
-  }
-
-  // Crop: the studio's ratios, the picked one lit and shown as it will be cut (landscape once held), then its CTA.
-  // The cut itself is not wired yet.
-  if (editing === 'Crop') {
-    return (
-      <div className="mina-studio__actions mina-studio__actions--edit">
-        {back}
-        {/* The ratios spread over the bar, a separator between them and the CTA. */}
-        <div className="mina-studio__tool mina-studio__tool--spread">
-          {STUDIO_RATIOS.map(({ value }, ratioIndex) => {
-            const isPicked = ratioIndex === crop.ratioIndex
-            const shown = isPicked ? studioRatio(ratioIndex, crop.isLandscape) : value
-
-            return (
-              <button
-                className={`mina-studio__action mina-studio__ratio body-text-button button${isPicked ? '' : ' muted'}`}
-                type="button"
-                key={value}
-                onPointerDown={() =>
-                  hold.start(() => onCrop({ ratioIndex, isLandscape: isPicked ? !crop.isLandscape : true }))
-                }
-                onPointerUp={hold.end}
-                onPointerLeave={hold.end}
-                // A long press on touch would otherwise open the system menu.
-                onContextMenu={(event) => event.preventDefault()}
-                // A hold that flipped the ratio must not also pick it again.
-                onClick={() => !hold.wasHeld() && onCrop({ ratioIndex, isLandscape: isPicked && crop.isLandscape })}
-              >
-                <span className="mina-pills__ratio-icon" style={{ '--icon': `url('${RATIO_ICONS[shown]}')` } as CSSProperties} />
-                {shown}
-              </button>
-            )
-          })}
-          <span className="mina-studio__separator body-text faint" aria-hidden="true">
-            |
-          </span>
-        </div>
-        <button className="mina-studio__action body-text-button button underline" type="button" disabled={isBusy}>
-          Crop
-        </button>
       </div>
     )
   }

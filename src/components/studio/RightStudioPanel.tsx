@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 
 import {
   useCopyLink,
@@ -11,19 +11,10 @@ import {
   useUnlikeGeneration,
 } from '@/hooks/useGenerations'
 import { filenameFromUrl, viewerLinkFor } from '@/lib/generations'
-import { AUDIO_ICON_URL, cfImageCarousel, cfVideo, imageWidthFor, isVideoUrl, videoWidthFor } from '@/lib/media'
-import {
-  CROP_BACKDROP_WIDTH,
-  EDITING_LABEL,
-  ERASE_HINT,
-  PANEL_UPLOAD_LABELS,
-  STUDIO_RATIOS,
-  VIDEO_TOOL_BARS,
-  cropFrame,
-  studioRatio,
-} from '@/lib/studio'
+import { AUDIO_ICON_URL, cfImageCarousel, imageWidthFor, isVideoUrl } from '@/lib/media'
+import { EDITING_LABEL, ERASE_HINT, PANEL_UPLOAD_LABELS, STUDIO_RATIOS } from '@/lib/studio'
 import { useAuth } from '@/providers/AuthProvider'
-import type { AnimateUpload, CropRatio, EditTool, GifRequest, Ratio, StudioMode, StudioUpload, VideoToolBar } from '@/types'
+import type { AnimateUpload, EditTool, GifRequest, Ratio, StudioMode, StudioUpload } from '@/types'
 
 import { Carousel } from '../Carousel'
 import { RightStudioEditBar } from './RightStudioEditBar'
@@ -123,40 +114,7 @@ export function RightStudioPanel({
   }
   // The Edit button and the edit fingertip both open the edit menu in place of the bar, and each tool opens its own bar.
   // null is the normal bar. The tools do nothing yet.
-  const [editing, setEditing] = useState<EditTool | VideoToolBar | 'menu' | null>(null)
-  // Crop's ratio, picked in its bar: the first of the studio's ratios, upright, to start.
-  const [crop, setCrop] = useState<CropRatio>({ ratioIndex: 0, isLandscape: false })
-  // Crop draws its window over the video, so it needs the video's own shape (width / height), read off the video itself.
-  const [videoRatio, setVideoRatio] = useState<number | null>(null)
-  const isCropping = editing === 'Crop' && currentUrl
-  // Crop plays the very file the carousel was playing: the same width (the stage's) and the same CORS
-  // request (`crossOrigin`), so the browser serves it from its cache rather than downloading it again.
-  const stage = useRef<HTMLDivElement>(null)
-  const [cropVideo, setCropVideo] = useState<string>()
-  useEffect(() => {
-    setVideoRatio(null)
-    setCropVideo(isCropping ? cfVideo(isCropping, videoWidthFor(stage.current?.clientWidth ?? 0)) : undefined)
-  }, [isCropping])
-  const [cropWidth, cropHeight] = studioRatio(crop.ratioIndex, crop.isLandscape).split(':').map(Number)
-  // The blurred backdrop is painted from that one video, frame by frame, so both always show the same moment.
-  const cropPlayer = useRef<HTMLVideoElement>(null)
-  const backdrop = useRef<HTMLCanvasElement>(null)
-  useEffect(() => {
-    if (!isCropping) return
-
-    let frame = 0
-    const paint = () => {
-      const video = cropPlayer.current
-      const canvas = backdrop.current
-      if (video && canvas && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-        canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height)
-      }
-      frame = requestAnimationFrame(paint)
-    }
-    frame = requestAnimationFrame(paint)
-
-    return () => cancelAnimationFrame(frame)
-  }, [isCropping])
+  const [editing, setEditing] = useState<EditTool | 'GIF' | 'menu' | null>(null)
   // Editing shows the picture whole, as the zoom fingertip does, and it stays whole after leaving.
   const edit = () => {
     setEditing('menu')
@@ -165,9 +123,7 @@ export function RightStudioPanel({
   // A tool's bar acts on its own kind only (the carousel still pages under Prompt and GIF): paging onto
   // the other kind goes back to the menu, a picture tool's never reaching a video, nor GIF's a picture.
   useEffect(() => {
-    setEditing((was) =>
-      !was || was === 'menu' || VIDEO_TOOL_BARS.includes(was as VideoToolBar) === isVideo ? was : 'menu',
-    )
+    setEditing((was) => (!was || was === 'menu' || (was === 'GIF') === isVideo ? was : 'menu'))
   }, [isVideo])
   const [expandRatio, setExpandRatio] = useState<Ratio>(STUDIO_RATIOS[0]!.value)
   // Erase's mask, drawn from the areas on the picture; null until there is one.
@@ -181,44 +137,13 @@ export function RightStudioPanel({
     <section className="mina-studio__panel">
       {shown.length ? (
         <>
-          <div ref={stage} className="mina-studio__stage">
+          <div className="mina-studio__stage">
             {/* Expand shows the picture alone, without the carousel, in a frame of the picked ratio. */}
             {editing === 'Expand' && currentUrl ? (
               <div className="mina-studio__alone">
                 {/* The grey around the picture is what Expand will fill. */}
                 <div className="mina-studio__frame" style={{ '--ratio': ratioWidth! / ratioHeight! } as CSSProperties}>
                   <img className="mina-studio__picture" src={cfImageCarousel(currentUrl, imageWidthFor(1080))} alt="" />
-                </div>
-              </div>
-            ) : editing === 'Crop' && currentUrl ? (
-              // Crop shows the video alone, whole, in a frame of its own shape, the part the picked ratio keeps
-              // outlined over it and the rest tinted, over a blurred copy of it filling the stage. No controls: it
-              // just plays, looping. Hidden until the video has told its shape.
-              <div className="mina-studio__alone mina-studio__alone--crop">
-                {/* Tiny on purpose: blurred, its pixels never show, and it costs next to nothing to paint. */}
-                <canvas
-                  ref={backdrop}
-                  className="mina-studio__backdrop"
-                  width={CROP_BACKDROP_WIDTH}
-                  height={Math.round(CROP_BACKDROP_WIDTH / (videoRatio ?? 1))}
-                  aria-hidden="true"
-                />
-                <div
-                  className="mina-studio__frame mina-studio__frame--crop"
-                  style={{ '--ratio': videoRatio ?? 1, visibility: videoRatio ? undefined : 'hidden' } as CSSProperties}
-                >
-                  <video
-                    ref={cropPlayer}
-                    className="mina-studio__picture"
-                    src={cropVideo}
-                    crossOrigin="anonymous"
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    onLoadedMetadata={(event) => setVideoRatio(event.currentTarget.videoWidth / event.currentTarget.videoHeight)}
-                  />
-                  {videoRatio && <div className="mina-studio__crop" style={cropFrame(videoRatio, cropWidth! / cropHeight!)} />}
                 </div>
               </div>
             ) : editing === 'Erase' && currentUrl ? (
@@ -293,8 +218,6 @@ export function RightStudioPanel({
               }
               onStartGif={(width) => currentUrl && onGif(currentUrl, width)}
               gifWidth={gifRun?.width}
-              crop={crop}
-              onCrop={setCrop}
               pictureCount={shown.length}
               expandRatio={expandRatio}
               onExpandRatio={setExpandRatio}

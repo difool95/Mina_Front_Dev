@@ -101,8 +101,6 @@
   --mina-erase-line: var(--mina-red); /* the dashed border of an area Erase will erase */
   --mina-erase-fill: #E9090926; /* the inside of that area */
   --mina-erase-march: 250ms; /* one step of that dashed border moving round */
-  --mina-crop-line: var(--mina-red); /* the border of the part of a video Crop keeps */
-  --mina-crop-shade: #E909094D; /* the tint over the part Crop cuts away */
   /* ── Motion ── */
   --mina-talk-speed: 1ms;    /* Mina's typing — ms per letter, lower = faster */
   --mina-anim-zoom: 220ms;   /* media hover zoom */

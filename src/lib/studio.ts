@@ -17,7 +17,6 @@ import type {
   StudioUpload,
   UploadKind,
   VideoEditTool,
-  VideoToolBar,
 } from '@/types'
 
 /** What the brief is set to when a scene is picked from the scene library. */
@@ -84,22 +83,6 @@ export const GIF_SIZES: { width: GifRequest['width']; label: string }[] = [
   { width: 480, label: 'Email (480p)' },
   { width: 1080, label: 'LinkedIn (1080p)' },
 ]
-
-/** The video tools with a bar of their own: paging onto a picture leaves them for the menu. */
-export const VIDEO_TOOL_BARS: VideoToolBar[] = ['GIF', 'Crop']
-
-/**
- * Crop's frame over a video, as a share of the video: as big as fits inside it in the picked ratio,
- * the whole height when the crop is narrower than the video, else the whole width. Ratios are width / height.
- */
-export function cropFrame(videoRatio: number, cropRatio: number) {
-  return cropRatio < videoRatio
-    ? { width: `${(cropRatio / videoRatio) * 100}%`, height: '100%' }
-    : { width: '100%', height: `${(videoRatio / cropRatio) * 100}%` }
-}
-
-/** The width, in pixels, Crop's blurred backdrop is painted at: blurred, more would never show. */
-export const CROP_BACKDROP_WIDTH = 64
 
 /** Over a video while an edit tool works on it. */
 export const EDITING_LABEL = 'Editing...'
