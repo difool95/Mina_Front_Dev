@@ -5,6 +5,9 @@ export type StudioMode = 'create' | 'animate'
 /** Right Studio bottom bar tools */
 export type EditTool = 'Erase' | 'Expand' | 'No Background' | 'No Subject' | 'SVG' | 'Prompt'
 
+/** Right Studio bottom bar tools over a video */
+export type VideoEditTool = 'Erase' | 'Prompt' | '24fps' | '1080p' | 'Crop' | 'GIF'
+
 /** One point of an Erase area, from 0 to 100 across and down the picture, so it keeps its place at any size. */
 export interface ErasePoint {
   x: number
@@ -39,6 +42,8 @@ export interface MinaBlockHandle {
   removeUpload: (url: string) => void
   // Opens the block on the scene pill's upload row, as picking a scene does, without the file picker.
   showScene: () => void
+  // Set Frame: opens the block and puts this picture or video, already on R2, first in Animate's row.
+  setFrame: (url: string) => void
   // Mina unticks these brand memories in the pill, for a Create that sent them without using them.
   untickMemories: (mgIds: string[]) => void
   // Mina says this line in pink over the brief, as a warning.

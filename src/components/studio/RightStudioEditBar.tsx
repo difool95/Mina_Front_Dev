@@ -7,8 +7,9 @@ import {
   EDIT_TOOL_GROUPS,
   RATIO_ICONS,
   STUDIO_RATIOS,
+  VIDEO_EDIT_TOOL_GROUPS,
 } from '@/lib/studio'
-import type { EditTool, Ratio } from '@/types'
+import type { EditTool, Ratio, VideoEditTool } from '@/types'
 
 /**
  * The right panel's bar while editing: the edit menu, or the bar of the tool
@@ -19,6 +20,7 @@ import type { EditTool, Ratio } from '@/types'
 export function RightStudioEditBar({
   editing,
   onEditingChange,
+  isVideo,
   isBusy,
   onStartEditTool,
   pictureCount,
@@ -28,6 +30,8 @@ export function RightStudioEditBar({
   editing: EditTool | 'menu'
   /** null goes back to the panel's normal bar. */
   onEditingChange: (next: EditTool | 'menu' | null) => void
+  /** A video on show: the menu lists the video tools (Erase, Prompt, 24fps, 1080p, Crop, GIF), which do nothing yet. */
+  isVideo: boolean
   /** While Mina is busy with a Create or an edit: the tools wait. */
   isBusy: boolean
   /** Starts the tool on the picture on show, or on every picture (`isAll`); false when it did not start. */
@@ -56,10 +60,12 @@ export function RightStudioEditBar({
   )
 
   if (editing === 'menu') {
+    const groups: (EditTool | VideoEditTool)[][] = isVideo ? VIDEO_EDIT_TOOL_GROUPS : EDIT_TOOL_GROUPS
+
     return (
       <div className="mina-studio__actions mina-studio__actions--edit">
         {back}
-        {EDIT_TOOL_GROUPS.map((group, index) => (
+        {groups.map((group, index) => (
           <Fragment key={group[0]}>
             {index > 0 && (
               <span className="mina-studio__separator body-text faint" aria-hidden="true">
@@ -72,7 +78,8 @@ export function RightStudioEditBar({
                 type="button"
                 key={tool}
                 //this line changes the editting mode to the tool that was clicked on (it changes the editing state to the tool that was clicked on)
-                onClick={() => onEditingChange(tool)}
+                // The video tools have no bar of their own yet.
+                onClick={isVideo ? undefined : () => onEditingChange(tool as EditTool)}
               >
                 {tool}
               </button>

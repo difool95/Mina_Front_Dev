@@ -461,6 +461,17 @@ function holdLastFrame(end: number, until: number) {
 }
 //////////////////////Animate (Mode)//////////////////////////////
 
+/** A video's length and frame, read from its URL's metadata alone: the file itself is not downloaded. */
+export function videoMeta(url: string) {
+  return new Promise<{ seconds: number; width: number; height: number }>((resolve, reject) => {
+    const video = document.createElement('video')
+    video.preload = 'metadata'
+    video.onloadedmetadata = () => resolve({ seconds: video.duration, width: video.videoWidth, height: video.videoHeight })
+    video.onerror = () => reject(new Error(`Could not read ${url}`))
+    video.src = url
+  })
+}
+
 /** A picture's size, from its file or its URL (a scene library picture). */
 export async function imageFrame(source: Blob | string) {
   if (typeof source !== 'string') {

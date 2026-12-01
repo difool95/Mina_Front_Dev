@@ -15,6 +15,7 @@ import type {
   StudioSetup,
   StudioUpload,
   UploadKind,
+  VideoEditTool,
 } from '@/types'
 
 /** What the brief is set to when a scene is picked from the scene library. */
@@ -72,6 +73,9 @@ export const PANEL_UPLOAD_LABELS: Record<StudioMode, string> = {
 
 /** The right panel's edit menu, in groups split by a "|". */
 export const EDIT_TOOL_GROUPS: EditTool[][] = [['Erase'], ['Expand', 'No Background', 'No Subject', 'SVG'], ['Prompt']]
+
+/** The edit menu over a video, its tools in groups between separators. */
+export const VIDEO_EDIT_TOOL_GROUPS: VideoEditTool[][] = [['Erase', 'Prompt'], ['24fps', '1080p', 'Crop', 'GIF']]
 
 /** Each tool's own bar: its button for every picture in the panel, when it has one, and its call to action. */
 export const EDIT_TOOL_BARS: Record<EditTool, { all?: string; cta: string }> = {

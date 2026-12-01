@@ -344,6 +344,8 @@ export function StudioPage() {
           //This line calls the showScene() method defined on the MinaBlock component(the child component).
           block.current?.showScene()
         }}
+        // Set Frame, on a video: Animate's "Frames & elements", the video first.
+        onSetFrame={(url) => block.current?.setFrame(url)}
         //we delete the upload from the uploads state and also remove it from the generations state. This ensures that the deleted upload is no longer displayed in the right studio panel
         //and is not available for use in the generation process.
         onRemove={(url) => {

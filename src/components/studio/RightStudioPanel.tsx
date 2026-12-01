@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 
 import {
   useCopyLink,
@@ -35,6 +35,7 @@ export function RightStudioPanel({
   onFingertips,
   onUpload,
   onSetScene,
+  onSetFrame,
   onRemove,
 }: {
   mode: StudioMode
@@ -57,6 +58,8 @@ export function RightStudioPanel({
   onUpload: () => void
   /** Set Scene: makes the picture on show the scene upload. */
   onSetScene: (url: string) => void
+  /** Set Frame: puts the video on show first in Animate's "Frames & elements". */
+  onSetFrame: (url: string) => void
   /** The delete fingertip: takes the picture on show out of the studio. */
   onRemove: (url: string) => void
 }) {
@@ -70,6 +73,8 @@ export function RightStudioPanel({
   // The picture the carousel is on, which the bar's buttons act on.
   const [current, setCurrent] = useState(0)
   const currentUrl = shown[current]
+  // A video on show has its own bar: Set Frame for Set Scene, and the video edit menu.
+  const isVideo = Boolean(currentUrl && isVideoUrl(currentUrl))
   const download = useDownloadMedia()
   /////////////////////////////////////////we need to know the generation id from the currentUrl to check if it is liked or not. We get the userId from the session and use it to fetch all
   //generations and liked generations. and from that we know which url's in the carousel are generations and which are not. We also check if the current generation is liked
@@ -108,6 +113,10 @@ export function RightStudioPanel({
     setEditing('menu')
     setIsFitted(true)
   }
+  // A picture tool's bar (Prompt, whose carousel still pages) never acts on a video: paging onto one goes back to the menu.
+  useEffect(() => {
+    if (isVideo) setEditing((was) => (was && was !== 'menu' ? 'menu' : was))
+  }, [isVideo])
   const [expandRatio, setExpandRatio] = useState<Ratio>(STUDIO_RATIOS[0]!.value)
   // Erase's mask, drawn from the areas on the picture; null until there is one.
   const [eraseMask, setEraseMask] = useState<string | null>(null)
@@ -191,6 +200,7 @@ export function RightStudioPanel({
             <RightStudioEditBar
               editing={editing}
               onEditingChange={setEditing}
+              isVideo={isVideo}
               isBusy={isBusy}
               // The tool's "all" button edits every picture of the panel, but the CTA only edits the picture showing. The bar's "all" button is disabled while the CTA is busy.
               onStartEditTool={(tool, brief, isAll) =>
@@ -227,9 +237,9 @@ export function RightStudioPanel({
               <button
                 className="mina-studio__action body-text-button button"
                 type="button"
-                onClick={() => currentUrl && onSetScene(currentUrl)}
+                onClick={() => currentUrl && (isVideo ? onSetFrame : onSetScene)(currentUrl)}
               >
-                Set Scene
+                {isVideo ? 'Set Frame' : 'Set Scene'}
               </button>
               <button className="mina-studio__action mina-studio__action--edit body-text-button button" type="button" onClick={edit}>
                 Edit

@@ -49,6 +49,8 @@ import { useDeleteStudioImage, useUploadStudioImage } from '@/hooks/useStudioUpl
 import { pickAnimatePictures, pickCreatePictures } from '@/lib/brandMemory'
 import {
   imageFrame,
+  isVideoUrl,
+  videoMeta,
   prepareStudioImage,
   prepareStudioAudio,
   prepareStudioVideo,
@@ -695,6 +697,12 @@ export function MinaBlock({
       openLong()
       selectUploadKind('scene')
     },
+    //////////////////////Animate (Mode)//////////////////////////////
+    setFrame: (url) => {
+      openLong()
+      void setFrame(url)
+    },
+    //////////////////////Animate (Mode)//////////////////////////////
     untickMemories: brandMemory.untickByMina,
     sayWarning,
   }))
@@ -723,18 +731,41 @@ export function MinaBlock({
   }
 
   /**
-   * A Creators Library picture becomes Animate's first frame, as a scene pick sets Create's scene: first in
-   * the row (the start frame), the rest staying as they were, and the ratio pill following its shape.
-   * Picked again, it only moves back to the front. Not the user's file: marked sent, so removing it leaves it on R2.
+   * A picture or a video already on R2 (a Creators Library pick, the panel's Set Frame) becomes Animate's first
+   * frame, as a scene pick sets Create's scene: first in the row, the rest staying as they were, and the ratio
+   * pill following its shape. One already in the row only moves back to the front. Nothing is uploaded again:
+   * marked sent, so removing it leaves it on R2. A video is measured from its metadata, and must fit the
+   * videos' limits as a picked one does.
    */
-  const setFirstFrame = (url: string) => {
+  const setFrame = async (url: string) => {
+    setMinaNote(null)
     const listed = latestAnimateUploads.current
-    const isListed = listed.some((entry) => entry.url === url)
-    const imageCount = listed.filter((entry) => entry.mediaType === 'image').length
-    if (!isListed && imageCount >= ANIMATE_UPLOAD_LIMITS.image) return sayWarning(UPLOAD_ERRORS.full(ANIMATE_UPLOAD_LIMITS.image))
+    const toFront = (entry: AnimateUpload) => onAnimateUploads((list) => [entry, ...list.filter((other) => other.url !== url)])
 
-    onAnimateUploads((list) => [{ mediaType: 'image', url, isSent: true }, ...list.filter((entry) => entry.url !== url)])
-    void imageFrame(url).then(followRatio)
+    const existing = listed.find((entry) => entry.url === url)
+    if (existing) return toFront(existing)
+
+    const mediaType: AnimateMediaType = isVideoUrl(url) ? 'video' : 'image'
+    const sameType = listed.filter((entry) => entry.mediaType === mediaType)
+    if (sameType.length >= ANIMATE_UPLOAD_LIMITS[mediaType]) return sayWarning(UPLOAD_ERRORS.full(ANIMATE_UPLOAD_LIMITS[mediaType]))
+
+    if (mediaType === 'image') {
+      toFront({ mediaType, url, isSent: true })
+      void imageFrame(url).then(followRatio)
+      return
+    }
+
+    let meta: Awaited<ReturnType<typeof videoMeta>>
+    try {
+      meta = await videoMeta(url)
+    } catch {
+      return sayWarning(UPLOAD_ERRORS.unreadableMedia('This video'))
+    }
+    const secondsLeft = ANIMATE_MEDIA.maxTotalSeconds - sameType.reduce((sum, entry) => sum + (entry.seconds ?? 0), 0)
+    if (meta.seconds > secondsLeft) return sayWarning(UPLOAD_ERRORS.noTimeLeft('video'))
+
+    toFront({ mediaType, url, ...meta, isSent: true })
+    followRatio(meta)
   }
   //////////////////////Animate (Mode)//////////////////////////////
 
@@ -889,7 +920,7 @@ export function MinaBlock({
             userBrief.current?.setupBrief(SCENE_LIBRARY_BRIEF.locked, SCENE_LIBRARY_BRIEF.brief)
           }}
           onPickContent={loadContentTemplate}
-          onPickCreator={setFirstFrame}
+          onPickCreator={(url) => void setFrame(url)}
         />
       )}
       {/* The file input is outside the pills so it can be reused for every pill, it can be put anywhere in the component tree */}
