@@ -3,6 +3,7 @@ import { useState } from 'react'
 
 import { useInView } from '@/hooks/useInView'
 import { beforeEditOf, isFingertips, isMotion, promptOf } from '@/lib/generations'
+import { isVideoUrl } from '@/lib/media'
 import type { MegaGeneration } from '@/types/generation.types'
 
 import { CreationMedia } from './CreationMedia'
@@ -108,7 +109,8 @@ export function CreationCard({
         <CreationMedia url={url} alt={prompt} motion={isMotion(generation)} />
         {before && (
           <span className="mina-creation__before">
-            <CreationMedia url={before} alt="" motion={false} />
+            {/* A GIF's "before" is its video, which an <img> cannot show. */}
+            <CreationMedia url={before} alt="" motion={isVideoUrl(before)} />
           </span>
         )}
         {/* Made by an edit tool of the studio rather than a Create. */}

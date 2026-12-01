@@ -121,6 +121,23 @@ export function cfImage(url: string, width: number, quality = 80) {
   return `${ASSET_ORIGIN}cdn-cgi/image/width=${width},quality=${quality},format=auto/${path}`
 }
 
+/**
+ * A GIF's first frame alone (`anim=false`), resized like a picture: the grid's still of a GIF. Resizing the
+ * whole animation goes past what Cloudflare resizes, which would send the full GIF instead; it animates in
+ * the viewer only.
+ */
+export function cfGifStill(url: string, width: number) {
+  const path = assetPath(url)
+
+  if (!path) return url
+
+  return `${ASSET_ORIGIN}cdn-cgi/image/width=${width},quality=80,anim=false,format=auto/${path}`
+}
+
+export function isGifUrl(url: string) {
+  return /\.gif(?:$|[?#])/i.test(url)
+}
+
 export function cfImageCarousel(url: string, width: number, quality = 90) {
   const path = assetPath(url)
 

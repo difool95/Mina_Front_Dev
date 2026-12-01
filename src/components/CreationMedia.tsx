@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useInView } from '@/hooks/useInView'
 import { requestSlot } from '@/lib/loadQueue'
-import { cfImage, cfPoster, cfVideo, imageWidthFor, videoWidthFor } from '@/lib/media'
+import { cfGifStill, cfImage, cfPoster, cfVideo, imageWidthFor, isGifUrl, videoWidthFor } from '@/lib/media'
 
 interface CreationMediaProps {
   /** The original asset URL. The delivery size is worked out here. */
@@ -65,7 +65,8 @@ export function CreationMedia({ url, alt, motion }: CreationMediaProps) {
         setPoster(cfPoster(url, width))
         setSrc(cfVideo(url, width))
       } else {
-        setSrc(cfImage(url, imageWidthFor(cssWidth)))
+        // A GIF tile is its first frame: the animation is many megabytes, left for the viewer.
+        setSrc((isGifUrl(url) ? cfGifStill : cfImage)(url, imageWidthFor(cssWidth)))
       }
     })
 
