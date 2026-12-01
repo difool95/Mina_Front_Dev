@@ -17,6 +17,12 @@
   cursor: none;
 }
 
+/* Except over a video's controls, where the disc is not drawn: they are real
+   targets, so they keep the real pointer, as in the full-screen view. */
+.mina-carousel--disc .mina-video__controls {
+  cursor: default;
+}
+
 .mina-carousel__media {
   width: 100%;
   height: 100%;
