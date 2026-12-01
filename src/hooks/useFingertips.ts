@@ -3,9 +3,9 @@ import { useEffect } from 'react'
 
 import { GENERATION_POLL_MS, hasEnded } from '@/lib/minaBrief'
 import { queryKeys } from '@/lib/queryKeys'
-import { startFingertips } from '@/services/fingertips.service'
+import { startFingertips, startGif } from '@/services/fingertips.service'
 import { getGenerationStatus } from '@/services/generations.service'
-import type { EditTool, FingertipsRequest, MmaStatus } from '@/types'
+import type { EditTool, FingertipsRequest, GifRequest, MmaStatus } from '@/types'
 
 /**
  * Starts an edit tool on a picture. The balance is fetched again once the API
@@ -18,6 +18,13 @@ export function useStartFingertips(userId: string | undefined) {
     mutationFn: ({ token, tool, ...body }: FingertipsRequest & { token: string; tool: EditTool }) =>
       startFingertips(token, tool, body),
     onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.customer(userId ?? '') }),
+  })
+}
+
+/** Starts Edit GIF on a video; `useGenerationStatus` follows it from there. Free, so the balance is left alone. */
+export function useStartGif() {
+  return useMutation({
+    mutationFn: ({ token, ...body }: GifRequest & { token: string }) => startGif(token, body),
   })
 }
 

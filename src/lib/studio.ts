@@ -7,6 +7,7 @@ import type {
   EditTool,
   ErasePoint,
   Fingertip,
+  GifRequest,
   MmaPlatform,
   Ratio,
   StillLane,
@@ -76,6 +77,15 @@ export const EDIT_TOOL_GROUPS: EditTool[][] = [['Erase'], ['Expand', 'No Backgro
 
 /** The edit menu over a video, its tools in groups between separators. */
 export const VIDEO_EDIT_TOOL_GROUPS: VideoEditTool[][] = [['Erase', 'Prompt'], ['24fps', '1080p', 'Crop', 'GIF']]
+
+/** Edit GIF's two CTAs, by the GIF's width in pixels (its height follows the video's shape). */
+export const GIF_SIZES: { width: GifRequest['width']; label: string }[] = [
+  { width: 480, label: 'Email (480p)' },
+  { width: 1080, label: 'LinkedIn (1080p)' },
+]
+
+/** What the GIF is downloaded as once made. */
+export const GIF_FILENAME = 'mina.gif'
 
 /** Each tool's own bar: its button for every picture in the panel, when it has one, and its call to action. */
 export const EDIT_TOOL_BARS: Record<EditTool, { all?: string; cta: string }> = {

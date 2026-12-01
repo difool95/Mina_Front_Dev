@@ -14,7 +14,7 @@ import { filenameFromUrl, viewerLinkFor } from '@/lib/generations'
 import { AUDIO_ICON_URL, cfImageCarousel, imageWidthFor, isVideoUrl } from '@/lib/media'
 import { ERASE_HINT, PANEL_UPLOAD_LABELS, STUDIO_RATIOS } from '@/lib/studio'
 import { useAuth } from '@/providers/AuthProvider'
-import type { AnimateUpload, EditTool, Ratio, StudioMode, StudioUpload } from '@/types'
+import type { AnimateUpload, EditTool, GifRequest, Ratio, StudioMode, StudioUpload } from '@/types'
 
 import { Carousel } from '../Carousel'
 import { RightStudioEditBar } from './RightStudioEditBar'
@@ -36,6 +36,7 @@ export function RightStudioPanel({
   onUpload,
   onSetScene,
   onSetFrame,
+  onGif,
   onRemove,
 }: {
   mode: StudioMode
@@ -60,6 +61,8 @@ export function RightStudioPanel({
   onSetScene: (url: string) => void
   /** Set Frame: puts the video on show first in Animate's "Frames & elements". */
   onSetFrame: (url: string) => void
+  /** Edit GIF: the video on show as a GIF of this width, downloaded once made. */
+  onGif: (videoUrl: string, width: GifRequest['width']) => void
   /** The delete fingertip: takes the picture on show out of the studio. */
   onRemove: (url: string) => void
 }) {
@@ -107,15 +110,16 @@ export function RightStudioPanel({
   }
   // The Edit button and the edit fingertip both open the edit menu in place of the bar, and each tool opens its own bar.
   // null is the normal bar. The tools do nothing yet.
-  const [editing, setEditing] = useState<EditTool | 'menu' | null>(null)
+  const [editing, setEditing] = useState<EditTool | 'GIF' | 'menu' | null>(null)
   // Editing shows the picture whole, as the zoom fingertip does, and it stays whole after leaving.
   const edit = () => {
     setEditing('menu')
     setIsFitted(true)
   }
-  // A picture tool's bar (Prompt, whose carousel still pages) never acts on a video: paging onto one goes back to the menu.
+  // A tool's bar acts on its own kind only (the carousel still pages under Prompt and GIF): paging onto
+  // the other kind goes back to the menu, a picture tool's never reaching a video, nor GIF's a picture.
   useEffect(() => {
-    if (isVideo) setEditing((was) => (was && was !== 'menu' ? 'menu' : was))
+    setEditing((was) => (!was || was === 'menu' || (was === 'GIF') === isVideo ? was : 'menu'))
   }, [isVideo])
   const [expandRatio, setExpandRatio] = useState<Ratio>(STUDIO_RATIOS[0]!.value)
   // Erase's mask, drawn from the areas on the picture; null until there is one.
@@ -206,6 +210,7 @@ export function RightStudioPanel({
               onStartEditTool={(tool, brief, isAll) =>
                 Boolean(currentUrl) && onFingertips(tool, currentUrl!, brief, isAll ? shown : undefined, expandRatio, eraseMask ?? undefined)
               }
+              onStartGif={(width) => currentUrl && onGif(currentUrl, width)}
               pictureCount={shown.length}
               expandRatio={expandRatio}
               onExpandRatio={setExpandRatio}

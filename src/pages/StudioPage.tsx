@@ -9,14 +9,14 @@ import { RightStudioPanel } from '@/components/studio/RightStudioPanel'
 import { RoleTagCard } from '@/components/RoleTagCard'
 import { useAccountSetup } from '@/hooks/useAccounts'
 import { useCustomerCredits } from '@/hooks/useCustomerCredits'
-import { useFingertipsStatuses, useStartFingertips } from '@/hooks/useFingertips'
-import { useGenerationStatus, useStartAnimateGeneration, useStartStillGeneration } from '@/hooks/useGenerations'
+import { useFingertipsStatuses, useStartFingertips, useStartGif } from '@/hooks/useFingertips'
+import { useDownloadMedia, useGenerationStatus, useStartAnimateGeneration, useStartStillGeneration } from '@/hooks/useGenerations'
 import { MINA_LOGO_URL } from '@/lib/constants'
 import { hasEnded, minaLine } from '@/lib/minaBrief'
 import { studioSession } from '@/lib/sessionStorage/studioSession'
-import { FINGERTIPS_MATCHAS, NEED_MATCHA_LINE, STILL_LANES, STUDIO_RATIOS, studioRatio, withScene } from '@/lib/studio'
+import { FINGERTIPS_MATCHAS, GIF_FILENAME, NEED_MATCHA_LINE, STILL_LANES, STUDIO_RATIOS, studioRatio, withScene } from '@/lib/studio'
 import { useAuth } from '@/providers/AuthProvider'
-import type { EditTool, GenerationProgress, Ratio, PickedBrandMemoryPictures, MinaBlockHandle, MmaStatus, StudioMode, StudioUpload } from '@/types'
+import type { EditTool, GifRequest, GenerationProgress, Ratio, PickedBrandMemoryPictures, MinaBlockHandle, MmaStatus, StudioMode, StudioUpload } from '@/types'
 import type { AnimatePicked, AnimateUpload } from '@/types'
 
 import './StudioPage.css'
@@ -184,6 +184,22 @@ export function StudioPage() {
     return true
   }
 
+  // Edit GIF on a video: free, followed like an edit so Mina types meanwhile, and downloaded as mina.gif once made.
+  // It stays out of the carousel; the profile has it, as a fingertips generation.
+  const startGif = useStartGif()
+  const gifId = startGif.data?.generationId
+  const gifProgress = useGenerationStatus(gifId, session?.user.id)
+  const download = useDownloadMedia()
+  const gifUrl = gifProgress?.status === 'done' ? gifProgress.outputUrl : undefined
+  const downloadGif = download.mutate
+  useEffect(() => {
+    if (gifUrl) downloadGif({ url: gifUrl, filename: GIF_FILENAME })
+  }, [gifUrl, downloadGif])
+  const makeGif = (videoUrl: string, width: GifRequest['width']) => {
+    if (!session || minaStatus) return
+    startGif.mutate({ token: session.access_token, videoUrl, width })
+  }
+
   // ─── Shared by both (Edit tools + Create) ───
   //We get the generations from the studio session storage and set them to the state variable generations.
   const [generations, setGenerations] = useState<string[]>(() => studioSession.read().generations ?? [])
@@ -196,6 +212,9 @@ export function StudioPage() {
   if (generationId) {
     // A Create has an id: Mina talks about the Create.
     running = createProgress
+  } else if (gifId) {
+    // Edit GIF: Mina talks about the GIF.
+    running = gifProgress
   } else if (allIds.length) {
     // Vectorize All: Mina talks about one of its generations at a time.
     if (allWorking !== -1) {
@@ -214,7 +233,8 @@ export function StudioPage() {
   }
   // A done picture shows the moment it is ready, and joins `generations` for good once Mina has finished talking.
   let shownGenerations: string[]
-  if (running?.status === 'done') {
+  // A GIF is downloaded rather than shown.
+  if (running?.status === 'done' && !gifId) {
     // The run has finished: its new picture first, so the carousel opens on it, then the pictures already made.
     if (allIds.length) {
       //This is for adding the pictures of Vectorize All, which are not in the `generations` list yet. The new pictures are first, so the carousel opens on them.
@@ -238,6 +258,7 @@ export function StudioPage() {
     if (running?.status === 'error') block.current?.sayWarning(minaLine('error', 0, []))
     startGeneration.reset()
     startEdit.reset()
+    startGif.reset()
   }
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   // Mina types in the brief from the click until the generation has ended and she has said so;
@@ -245,7 +266,7 @@ export function StudioPage() {
   // A Create or a Tweak was clicked (the request is on its way) or is running (it has an id to poll).
   const isCreating = startGeneration.isPending || Boolean(generationId)
   //All the variables are reset once the generation has ended and EndMina is called.
-  const isEditing = startEdit.isPending || Boolean(editId) || allIds.length > 0
+  const isEditing = startEdit.isPending || Boolean(editId) || allIds.length > 0 || startGif.isPending || Boolean(gifId)
 
   let minaStatus: MmaStatus | undefined
   if (isCreating || isEditing) {
@@ -346,6 +367,7 @@ export function StudioPage() {
         }}
         // Set Frame, on a video: Animate's "Frames & elements", the video first.
         onSetFrame={(url) => block.current?.setFrame(url)}
+        onGif={makeGif}
         //we delete the upload from the uploads state and also remove it from the generations state. This ensures that the deleted upload is no longer displayed in the right studio panel
         //and is not available for use in the generation process.
         onRemove={(url) => {

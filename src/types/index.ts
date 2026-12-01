@@ -25,6 +25,7 @@ export type {
   AspectRatio,
   CarouselFingertips,
   EditTool,
+  GifRequest,
   VideoEditTool,
   ErasePoint,
   FingertipsRequest,

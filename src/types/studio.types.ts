@@ -69,6 +69,12 @@ export interface FingertipsRequest {
   mask?: string
 }
 
+/** What Edit GIF is sent (`POST /api/fingertips/gif`): the video on show, and the GIF's width in pixels. */
+export interface GifRequest {
+  videoUrl: string
+  width: 480 | 1080
+}
+
 ///** One picture added under a "+" pill, in the order it was added. */
 export interface StudioUpload {
   kind: UploadKind

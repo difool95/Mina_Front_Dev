@@ -5,11 +5,12 @@ import {
   EDIT_PROMPT_PLACEHOLDER,
   EDIT_TOOL_BARS,
   EDIT_TOOL_GROUPS,
+  GIF_SIZES,
   RATIO_ICONS,
   STUDIO_RATIOS,
   VIDEO_EDIT_TOOL_GROUPS,
 } from '@/lib/studio'
-import type { EditTool, Ratio, VideoEditTool } from '@/types'
+import type { EditTool, GifRequest, Ratio, VideoEditTool } from '@/types'
 
 /**
  * The right panel's bar while editing: the edit menu, or the bar of the tool
@@ -23,15 +24,18 @@ export function RightStudioEditBar({
   isVideo,
   isBusy,
   onStartEditTool,
+  onStartGif,
   pictureCount,
   expandRatio,
   onExpandRatio,
 }: {
-  editing: EditTool | 'menu'
+  editing: EditTool | 'GIF' | 'menu'
   /** null goes back to the panel's normal bar. */
-  onEditingChange: (next: EditTool | 'menu' | null) => void
-  /** A video on show: the menu lists the video tools (Erase, Prompt, 24fps, 1080p, Crop, GIF), which do nothing yet. */
+  onEditingChange: (next: EditTool | 'GIF' | 'menu' | null) => void
+  /** A video on show: the menu lists the video tools (Erase, Prompt, 24fps, 1080p, Crop, GIF); only GIF has a bar yet. */
   isVideo: boolean
+  /** Edit GIF on the video on show, at this width. */
+  onStartGif: (width: GifRequest['width']) => void
   /** While Mina is busy with a Create or an edit: the tools wait. */
   isBusy: boolean
   /** Starts the tool on the picture on show, or on every picture (`isAll`); false when it did not start. */
@@ -78,14 +82,37 @@ export function RightStudioEditBar({
                 type="button"
                 key={tool}
                 //this line changes the editting mode to the tool that was clicked on (it changes the editing state to the tool that was clicked on)
-                // The video tools have no bar of their own yet.
-                onClick={isVideo ? undefined : () => onEditingChange(tool as EditTool)}
+                // Of the video tools, only GIF has a bar of its own yet.
+                onClick={!isVideo ? () => onEditingChange(tool as EditTool) : tool === 'GIF' ? () => onEditingChange('GIF') : undefined}
               >
                 {tool}
               </button>
             ))}
           </Fragment>
         ))}
+      </div>
+    )
+  }
+
+  // Edit GIF: its two CTAs, one per size, the first in the tool's place and the second where a CTA stands.
+  if (editing === 'GIF') {
+    const [email, linkedIn] = GIF_SIZES.map(({ width, label }) => (
+      <button
+        className="mina-studio__action body-text-button button underline"
+        type="button"
+        key={width}
+        disabled={isBusy}
+        onClick={() => onStartGif(width)}
+      >
+        {label}
+      </button>
+    ))
+
+    return (
+      <div className="mina-studio__actions mina-studio__actions--edit">
+        {back}
+        <div className="mina-studio__tool">{email}</div>
+        {linkedIn}
       </div>
     )
   }
