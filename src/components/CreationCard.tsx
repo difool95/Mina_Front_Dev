@@ -106,7 +106,8 @@ export function CreationCard({
         style={placement ? { aspectRatio: placement.ratio } : undefined}
         onClick={onOpen}
       >
-        <CreationMedia url={url} alt={prompt} motion={isMotion(generation)} />
+        {/* A video edit (Crop) is no Animate row, but its result is a video all the same. */}
+        <CreationMedia url={url} alt={prompt} motion={isMotion(generation) || isVideoUrl(url)} />
         {before && (
           <span className="mina-creation__before">
             {/* A GIF's "before" is its video, which an <img> cannot show. */}
