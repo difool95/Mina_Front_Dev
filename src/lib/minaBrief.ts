@@ -4,7 +4,7 @@ import type { MinaFlow, MmaStatus } from '@/types'
 export const GENERATION_POLL_MS = 5000
 
 /** How long each line Mina types stays in the brief before the next one. */
-export const MINA_LINE_MS = 6000
+export const MINA_LINE_MS = 500
 
 /** Whether the generation is over, one way or the other. */
 export const hasEnded = (status: MmaStatus | undefined) => status === 'done' || status === 'error'
