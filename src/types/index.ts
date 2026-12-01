@@ -27,6 +27,8 @@ export type {
   EditTool,
   GifRequest,
   VideoEditTool,
+  VideoToolBar,
+  CropRatio,
   ErasePoint,
   FingertipsRequest,
   MinaFlow,

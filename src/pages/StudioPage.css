@@ -129,6 +129,11 @@
   justify-content: center;
 }
 
+/* Crop: its ratios spread evenly over the bar, up to the separator before the CTA. */
+.mina-studio__tool--spread {
+  justify-content: space-between;
+}
+
 /* Prompt's input. */
 .mina-studio__tweak {
   flex: 1;
@@ -170,6 +175,27 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+/* Crop: the frame is the video's own shape, with nothing around it to fill, and keeps
+   the tint of the window below inside it. */
+.mina-studio__frame--crop {
+  position: relative;
+  overflow: hidden;
+  outline: none;
+}
+
+/* The part Crop keeps, centred on the video; everything around it is tinted by a shadow
+   wide enough to reach the frame's edges. Lets the pointer through to the player's controls. */
+.mina-studio__crop {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  outline: 2px solid var(--mina-crop-line);
+  outline-offset: -2px;
+  box-shadow: 0 0 0 100vmax var(--mina-crop-shade);
+  pointer-events: none;
 }
 
 /* Erase: as big as the fitted carousel picture, without Expand's room around its frame. */

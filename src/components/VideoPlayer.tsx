@@ -67,9 +67,7 @@ export function VideoPlayer({
         ref={video}
         src={src}
         poster={poster}
-        // Fetched with CORS so the frame on show can be painted onto a canvas and copied;
-        // without it the canvas is tainted. The assets answer with `Access-Control-Allow-Origin: *`.
-        crossOrigin="anonymous"
+        // No `crossOrigin`: Cloudflare's resized videos have no CORS header and would be refused.
         onError={onError}
         autoPlay
         muted

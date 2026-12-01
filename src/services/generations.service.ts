@@ -1,4 +1,5 @@
 import { isMotion } from '@/lib/generations'
+import { originalUrl } from '@/lib/media'
 import type {
   AnimateRequest,
   AspectRatio,
@@ -165,9 +166,19 @@ export async function copyLink(link: string) {
   await navigator.clipboard.writeText(link)
 }
 
+/** The frame `video` is on, read from the original: the resized copy it plays has no CORS header, so a canvas cannot read it. */
+async function readableFrame(video: HTMLVideoElement) {
+  const copy = Object.assign(document.createElement('video'), { crossOrigin: 'anonymous', muted: true, src: originalUrl(video.currentSrc) })
+  await new Promise((loaded) => copy.addEventListener('loadeddata', loaded, { once: true }))
+  copy.currentTime = video.currentTime
+  await new Promise((seeked) => copy.addEventListener('seeked', seeked, { once: true }))
+
+  return copy
+}
+
 /** Repaints a blob, or the frame a video is on, as a PNG, the one image type clipboards reliably accept. */
 async function toPng(source: Blob | HTMLVideoElement) {
-  const bitmap = await createImageBitmap(source)
+  const bitmap = await createImageBitmap(source instanceof HTMLVideoElement ? await readableFrame(source) : source)
   const canvas = document.createElement('canvas')
 
   canvas.width = bitmap.width

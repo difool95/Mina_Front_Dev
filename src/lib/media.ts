@@ -109,6 +109,13 @@ export function videoWidthFor(cssWidth: number) {
   return requestWidth(cssWidth, VIDEO_WIDTHS)
 }
 
+/** The original file behind a Cloudflare transform (a resized video or picture); any other URL as it is. */
+export function originalUrl(url: string) {
+  const path = assetPath(url)
+
+  return path ? `${ASSET_ORIGIN}${path}` : url
+}
+
 export function isVideoUrl(url: string) {
   return VIDEO_FILE.test(url.split('?')[0] ?? '')
 }
