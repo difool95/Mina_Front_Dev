@@ -102,7 +102,8 @@ export function RightStudioPanel({
   const [isFitted, setIsFitted] = useState(false)
 
   // Each shared by a button of the bar and a fingertip over the picture.
-  const saveFile = () => currentUrl && download.mutate({ url: currentUrl, filename: filenameFromUrl(currentUrl) })
+  const saveFile = () =>
+    currentUrl && session && download.mutate({ token: session.access_token, url: currentUrl, filename: filenameFromUrl(currentUrl) })
   const toggleLike = () => {
     if (!generation || like.isPending || unlike.isPending) return
     if (isLiked) unlike.mutate(generationId)

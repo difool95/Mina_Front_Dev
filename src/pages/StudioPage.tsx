@@ -192,8 +192,10 @@ export function StudioPage() {
   const download = useDownloadMedia()
   const gifUrl = gifProgress?.status === 'done' ? gifProgress.outputUrl : undefined
   const downloadGif = download.mutate
+  const token = session?.access_token
   useEffect(() => {
-    if (gifUrl) downloadGif({ url: gifUrl, filename: GIF_FILENAME })
+    if (gifUrl && token) downloadGif({ token, url: gifUrl, filename: GIF_FILENAME })
+    // Not on the token: its refresh must not download the same GIF again.
   }, [gifUrl, downloadGif])
   const makeGif = (videoUrl: string, width: GifRequest['width']) => {
     if (!session || minaStatus) return

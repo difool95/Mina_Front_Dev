@@ -86,7 +86,6 @@ export const GIF_SIZES: { width: GifRequest['width']; label: string }[] = [
 
 /** What the GIF is downloaded as once made. */
 export const GIF_FILENAME = 'mina.gif'
-
 /** Each tool's own bar: its button for every picture in the panel, when it has one, and its call to action. */
 export const EDIT_TOOL_BARS: Record<EditTool, { all?: string; cta: string }> = {
   Erase: { cta: 'Erase' },

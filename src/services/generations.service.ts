@@ -211,18 +211,22 @@ export async function copyMediaToClipboard(source: string | HTMLVideoElement) {
 }
 
 /**
- * Saves a creation to disk.
+ * Saves a creation to disk under `filename`, with the browser's own download bar.
  *
- * Fetched into a blob rather than pointed at with `<a download>`: the media
- * sits on another origin, where that attribute is ignored and the browser
- * navigates to the file instead of saving it.
+ * The API signs a short-lived R2 link that answers `Content-Disposition: attachment`, and the
+ * browser opens it: it downloads the file itself, showing its progress, and the page stays.
+ * (`<a download>` alone is ignored on another origin, and fetching the file first left the
+ * bar empty until the whole file had arrived.)
  */
-export async function downloadMedia(url: string, filename: string) {
-  const response = await fetch(url)
+export async function downloadMedia(token: string, url: string, filename: string) {
+  const { url: link } = await apiPost<{ url: string }>('/api/generations/download-link', token, { url, filename })
+  const anchor = document.createElement('a')
+  anchor.href = link
 
-  if (!response.ok) throw new Error(`Could not download the file (${response.status})`)
-
-  saveBlob(await response.blob(), filename)
+  // Firefox ignores a click on an anchor that is not in the document.
+  document.body.append(anchor)
+  anchor.click()
+  anchor.remove()
 }
 
 /** Saves the frame `video` has reached to disk as a PNG named `filename`. */

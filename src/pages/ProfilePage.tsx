@@ -145,7 +145,9 @@ export function ProfilePage() {
     })
 
   const saveMedia = (generation: MegaGeneration) =>
+    session &&
     download.mutate({
+      token: session.access_token,
       url: generation.mg_output_url ?? '',
       filename: filenameOf(generation),
     })

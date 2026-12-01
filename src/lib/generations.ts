@@ -323,10 +323,10 @@ export function editorialPlacement(index: number) {
 
 // ALL THE CODE OF EDITORIAL LAYOUT ENDS HERE.
 
-/** What a downloaded creation is called on disk. */
 /** A file's name, read off the end of its URL. */
 export const filenameFromUrl = (url: string) => url.split('?')[0]?.split('/').pop() ?? ''
 
+/** What a downloaded creation is called on disk. */
 export function filenameOf(generation: MegaGeneration) {
   const fromUrl = filenameFromUrl(generation.mg_output_url ?? '')
 

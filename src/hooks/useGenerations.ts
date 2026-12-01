@@ -92,8 +92,8 @@ export function useDeleteGeneration(userId: string | undefined) {
 
 export function useDownloadMedia() {
   return useMutation({
-    mutationFn: ({ url, filename }: { url: string; filename: string }) =>
-      downloadMedia(url, filename),
+    mutationFn: ({ token, url, filename }: { token: string; url: string; filename: string }) =>
+      downloadMedia(token, url, filename),
     // Otherwise a blocked fetch fails with nothing on screen and nothing logged.
     onError: (error: unknown) => {
       console.error('Could not download the creation', error)
