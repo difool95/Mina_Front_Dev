@@ -230,6 +230,13 @@ export async function copyMediaToClipboard(source: string | HTMLVideoElement) {
  * bar empty until the whole file had arrived.)
  */
 export async function downloadMedia(token: string, url: string, filename: string) {
+  if (isIos) {
+    // The public file, as Copy reads it: no download link to wait for, so the share sheet still follows the tap.
+    const response = await fetch(url)
+    if (!response.ok) throw new Error(`Could not read the file (${response.status})`)
+    return saveBlob(await response.blob(), filename)
+  }
+
   const { url: link } = await apiPost<{ url: string }>('/api/generations/download-link', token, { url, filename })
   const anchor = document.createElement('a')
   anchor.href = link
@@ -242,11 +249,25 @@ export async function downloadMedia(token: string, url: string, filename: string
 
 /** Saves the frame `video` has reached to disk as a PNG named `filename`. */
 export async function downloadVideoFrame(video: HTMLVideoElement, filename: string) {
-  saveBlob(await toPng(video), filename)
+  await saveBlob(await toPng(video), filename)
 }
 
-/** Saves a blob to disk under `filename`, as a download. */
-export function saveBlob(blob: Blob, filename: string) {
+/** An iPhone or iPad (which says it is a Mac, but has a touch screen): its downloads go to Files, never Photos. */
+const isIos = /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+
+/**
+ * Saves a blob to disk under `filename`, as a download. On an iPhone it opens the share sheet instead,
+ * whose "Save Image" / "Save Video" puts it in Photos; closing the sheet is not an error.
+ */
+export async function saveBlob(blob: Blob, filename: string) {
+  const file = new File([blob], filename, { type: blob.type })
+  // Pictures and videos only: a .mina prompt file has no place in Photos.
+  if (isIos && /^(image|video)\//.test(blob.type) && navigator.canShare?.({ files: [file] })) {
+    return navigator.share({ files: [file] }).catch((error: Error) => {
+      if (error.name !== 'AbortError') throw error
+    })
+  }
+
   const objectUrl = URL.createObjectURL(blob)
   const link = document.createElement('a')
 
