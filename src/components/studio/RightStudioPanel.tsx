@@ -126,8 +126,19 @@ export function RightStudioPanel({
     else like.mutate(generation)
   }
   // The Edit button and the edit fingertip both open the edit menu in place of the bar, and each tool opens its own bar.
-  // null is the normal bar. The tools do nothing yet.
+  // null is the normal bar.
   const [editing, setEditing] = useState<EditTool | VideoToolBar | 'menu' | null>(null)
+  // A new result (an edit's, or a Create's) comes first in the list: the panel leaves any edit view for the normal
+  // bar and lands on it. Set while rendering, not in an effect, so the carousel mounts on it rather than on the
+  // place it was on, whose picture the new one just pushed along.
+  const [newest, setNewest] = useState(generations[0])
+  if (generations[0] !== newest) {
+    setNewest(generations[0])
+    if (generations[0]) {
+      setCurrent(0)
+      setEditing(null)
+    }
+  }
   // Crop's ratio, picked in its bar: the first of the studio's ratios, upright, to start.
   const [crop, setCrop] = useState<PickedRatio>({ ratioIndex: 0, isLandscape: false })
   // Crop draws its window over the video, so it needs the video's own shape (width / height), read off the video itself.
@@ -185,7 +196,11 @@ export function RightStudioPanel({
                 >
                   <video
                     className="mina-studio__picture"
-                    src={cfVideo(currentUrl, videoWidthFor(stage.current?.clientWidth ?? 0))}
+                    // The carousel's own copy once fitted (editing fits it), so the browser has it already.
+                    src={cfVideo(currentUrl, videoWidthFor(stage.current?.clientWidth ?? 0), {
+                      height: videoWidthFor(stage.current?.clientHeight ?? 0),
+                      fit: 'contain',
+                    })}
                     autoPlay
                     muted
                     loop

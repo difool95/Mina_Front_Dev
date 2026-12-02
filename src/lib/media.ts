@@ -153,12 +153,16 @@ export function cfImageCarousel(url: string, width: number, quality = 90) {
   return `${ASSET_ORIGIN}cdn-cgi/image/width=${width},quality=${quality},format=auto/${path}`
 }
 
-export function cfVideo(url: string, width: number) {
+/**
+ * A video resized by Cloudflare: `width` wide, or, given `box`, sized to fill (`cover`) or fit inside (`contain`) a
+ * box of that height too, so a video of any shape gets the pixels it is shown at rather than a narrow copy enlarged.
+ */
+export function cfVideo(url: string, width: number, box?: { height: number; fit: 'cover' | 'contain' }) {
   const path = assetPath(url)
 
   if (!path || !isVideoUrl(path)) return url
 
-  return `${ASSET_ORIGIN}cdn-cgi/media/mode=video,width=${width}/${path}`
+  return `${ASSET_ORIGIN}cdn-cgi/media/mode=video,width=${width}${box ? `,height=${box.height},fit=${box.fit}` : ''}/${path}`
 }
 
 /**

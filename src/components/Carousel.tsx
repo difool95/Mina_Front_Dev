@@ -93,6 +93,7 @@ export function Carousel({
   const root = useRef<HTMLDivElement>(null)
   // Nothing is requested until the box is measured, so the original never loads.
   const [boxWidth, setBoxWidth] = useState(0)
+  const [boxHeight, setBoxHeight] = useState(0)
   // Measured on each picture's load, so the disc turns dark over a light one.
   const [isLight, setIsLight] = useState(false)
   /** Set once the right button has been held long enough to mean "link". */
@@ -109,7 +110,10 @@ export function Carousel({
   // lib/media keeps that from asking for a new picture on every pixel.
   useEffect(() => {
     const box = root.current!
-    const observer = new ResizeObserver(() => setBoxWidth(box.clientWidth))
+    const observer = new ResizeObserver(() => {
+      setBoxWidth(box.clientWidth)
+      setBoxHeight(box.clientHeight)
+    })
     observer.observe(box)
 
     return () => observer.disconnect()
@@ -210,6 +214,10 @@ export function Carousel({
   // Nothing to request until there is both a URL and a measured box.
   const url = boxWidth ? current?.media_url : null
   const videoWidth = videoWidthFor(boxWidth)
+  // A video is asked for at the box's size in the way it is shown (filling it, or whole once fitted),
+  // so a square or wide one is not a narrow copy blown up to the box's height.
+  const videoSrc = (source: string) =>
+    cfVideo(source, videoWidth, { height: videoWidthFor(boxHeight), fit: fingertips?.isFitted ? 'contain' : 'cover' })
   const poster = !url
     ? undefined
     : current?.thumbnail
@@ -249,7 +257,7 @@ export function Carousel({
             key={url}
             ref={player}
             className="mina-carousel__media"
-            src={cfVideo(url, videoWidth)}
+            src={videoSrc(url)}
             poster={poster}
             onError={fallBack}
           />
@@ -258,7 +266,7 @@ export function Carousel({
         // On its own (Home) a clip is a silent, looping background.
         <video
           className="mina-carousel__media"
-          src={url ? cfVideo(url, videoWidth) : undefined}
+          src={url ? videoSrc(url) : undefined}
           poster={poster}
           onError={fallBack}
           aria-label={current.alt_text ?? undefined}
