@@ -24,12 +24,16 @@ export function LegalPanel({
 
   useEffect(() => {
     ref.current?.showModal()
+    // showModal focuses the close button, which Safari rings in blue; the card itself takes the focus
+    // instead, so the ring only shows once the user tabs to the button.
+    ref.current?.focus()
   }, [])
 
   return (
     <dialog
       className="mina-panel"
       ref={ref}
+      tabIndex={-1}
       // Every close path calls `onClose` directly and lets React unmount the
       // dialog. Routing through `close()` and the native close event does not
       // reach React, which leaves the element mounted but shut — after which

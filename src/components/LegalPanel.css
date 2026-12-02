@@ -10,6 +10,8 @@
   background: var(--mina-bg);
   color: var(--mina-text);
   overflow: hidden;
+  /* It takes the focus on opening (LegalPanel), which needs no ring. */
+  outline: none;
 }
 
 /* Derived from the token rather than a fixed px, so the Design Cockpit still
@@ -66,8 +68,11 @@
   mask: url('/assets/icons/remove.svg') center / contain no-repeat;
 }
 
+/* Sized by its text and shrunk to the card's max-height: a `flex: 1` (basis 0) collapses it to a
+   few lines in Safari, the card having no height of its own to grow into. */
 .mina-panel__body {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   padding: var(--mina-space-3xl) var(--mina-space-4xl) 32px;
   overflow-y: auto;
   overscroll-behavior: contain;
