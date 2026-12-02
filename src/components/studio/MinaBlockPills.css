@@ -29,6 +29,12 @@
     opacity var(--mina-anim-fade) ease;
 }
 
+/* Each pill is a layer of its own (the entrance transform), so a later pill would paint over the
+   hovered one's tooltip once they wrap onto a second line: the hovered one comes to the front. */
+.mina-pills > :hover {
+  z-index: 1;
+}
+
 /* The first pill sits on the block's left edge, so its tooltip — the long
    "Frames & elements" one above all — runs rightwards instead of centring
    and being cut off by the prompt area's edge. */
