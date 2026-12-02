@@ -183,8 +183,9 @@
   opacity: var(--mina-opacity-soft);
 }
 
-/* One line that swipes sideways instead of wrapping onto a second. */
-@media (width < 768px) {
+/* On a phone, one line that swipes sideways instead of wrapping onto a second. A narrow desktop
+   window has no swipe, so its pills keep wrapping. */
+@media (width < 768px) and (pointer: coarse) {
   .mina-pills {
     flex-wrap: nowrap;
     overflow-x: auto;
