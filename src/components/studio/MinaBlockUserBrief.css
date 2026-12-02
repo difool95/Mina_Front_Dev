@@ -87,13 +87,18 @@
   margin-bottom: -12px;
 }
 
-/* Two lines tall, small and faded, scrolling with no visible bar. */
+/* Two lines tall, small and muted, scrolling with no visible bar. A textarea, so it can be edited. */
 .mina-brief__locked {
   flex: 1;
   height: 2.6em;
   margin: 0;
   overflow-y: auto;
-  opacity: 0.1;
+  border: 0;
+  outline: none;
+  background: none;
+  font-family: inherit;
+  resize: none;
+  opacity: 0.2;
   color: var(--mina-text);
   font-size: var(--mina-text-14);
   font-weight: var(--mina-fw-med);

@@ -149,7 +149,14 @@ export function MinaBlockUserBrief({
 
       {(locked || selection) && (
         <div className="mina-brief__bottom" data-locked={locked ? '' : undefined}>
-          {locked && <p className="mina-brief__locked">{locked}</p>}
+          {/* Editable in place; emptied, it unlocks. */}
+          {locked && (
+            <textarea
+              className="mina-brief__locked"
+              value={locked}
+              onChange={(event) => setLocked(event.target.value)}
+            />
+          )}
           <button
             className="mina-brief__lock"
             type="button"
