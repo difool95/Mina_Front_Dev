@@ -129,6 +129,11 @@
   justify-content: center;
 }
 
+/* Edit Resolution: its last CTA (4K) ends where the bar's CTA does, with no padding after it. */
+.mina-studio__tool--flush {
+  padding-inline-end: 0;
+}
+
 /* Edit Resolution's price: over its CTA, the bar sitting at the panel's bottom. */
 .mina-studio__actions [data-tooltip]::after {
   top: auto;

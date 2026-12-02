@@ -178,7 +178,7 @@ export function RightStudioEditBar({
 
   // Edit Resolution: a CTA per resolution, the video's own faint; hovering an upscale shows its price.
   if (editing === 'Resolution') {
-    const [low, mid, high] = VIDEO_RESOLUTIONS.map((target) => {
+    const ctas = VIDEO_RESOLUTIONS.map((target) => {
       const isOwn = video && videoResolution(video) === target
       const matchas = video ? resolutionMatchas(target, video) : 0
 
@@ -199,8 +199,8 @@ export function RightStudioEditBar({
     return (
       <div className="mina-studio__actions mina-studio__actions--edit">
         {back}
-        <div className="mina-studio__tool mina-studio__tool--spread">{low}{mid}</div>
-        {high}
+        {/* Spread over the bar: 720p by the back button, 1080p in the middle, 4K at the end. */}
+        <div className="mina-studio__tool mina-studio__tool--spread mina-studio__tool--flush">{ctas}</div>
       </div>
     )
   }
