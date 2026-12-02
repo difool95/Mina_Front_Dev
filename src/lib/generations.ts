@@ -1,3 +1,4 @@
+import { isVideoUrl } from '@/lib/media'
 import { studioSetup } from '@/lib/studio'
 import type { StudioSetup } from '@/types'
 import type {
@@ -62,8 +63,9 @@ export function ratioOf(generation: MegaGeneration) {
   return RATIO_BY_PLATFORM[generation.mg_platform ?? '']
 }
 
+/** A video: an Animate, or an edit whose result is a video (Crop), shown, filtered and liked as one. */
 export function isMotion(generation: MegaGeneration) {
-  return generation.mg_mma_mode?.toLowerCase() === 'video'
+  return generation.mg_mma_mode?.toLowerCase() === 'video' || isVideoUrl(generation.mg_output_url ?? '')
 }
 
 /** Made by one of the studio's edit tools (Tweak, Erase, Expand…) rather than a Create. */
