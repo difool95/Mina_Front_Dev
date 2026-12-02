@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
+import { useVideoMeta } from '@/hooks/useFingertips'
 import {
   useCopyLink,
   useCopyMedia,
@@ -21,7 +22,7 @@ import {
   studioRatio,
 } from '@/lib/studio'
 import { useAuth } from '@/providers/AuthProvider'
-import type { AnimateUpload, AspectRatio, CropRequest, EditTool, GifRequest, PickedRatio, StudioMode, StudioUpload, VideoToolBar } from '@/types'
+import type { AnimateUpload, AspectRatio, CropRequest, EditTool, GifRequest, PickedRatio, ResolutionRequest, StudioMode, StudioUpload, VideoToolBar } from '@/types'
 
 import { Carousel } from '../Carousel'
 import { RightStudioEditBar } from './RightStudioEditBar'
@@ -46,7 +47,8 @@ export function RightStudioPanel({
   onGif,
   gifRun,
   onCrop,
-  croppingUrl,
+  editingVideoUrl,
+  onResolution,
   onRemove,
 }: {
   mode: StudioMode
@@ -77,8 +79,10 @@ export function RightStudioPanel({
   gifRun: GifRequest | undefined
   /** Edit Crop: the video on show, cut to the box its bar shows. */
   onCrop: (crop: CropRequest) => void
-  /** The video being cropped, while one is: it shows "Editing..." over it. */
-  croppingUrl: string | undefined
+  /** The video being cropped or resized, while one is: it shows "Editing..." over it. */
+  editingVideoUrl: string | undefined
+  /** Edit Resolution: the video on show made into `request.resolution`, at `matchas` (0 for a downscale). */
+  onResolution: (request: ResolutionRequest, matchas: number) => void
   /** The delete fingertip: takes the picture on show out of the studio. */
   onRemove: (url: string) => void
 }) {
@@ -94,6 +98,8 @@ export function RightStudioPanel({
   const currentUrl = shown[current]
   // A video on show has its own bar: Set Frame for Set Scene, and the video edit menu.
   const isVideo = Boolean(currentUrl && isVideoUrl(currentUrl))
+  // Its length and frame, read from its metadata: Edit Resolution's label and prices.
+  const { data: video } = useVideoMeta(isVideo ? currentUrl : undefined)
   const download = useDownloadMedia()
   /////////////////////////////////////////we need to know the generation id from the currentUrl to check if it is liked or not. We get the userId from the session and use it to fetch all
   //generations and liked generations. and from that we know which url's in the carousel are generations and which are not. We also check if the current generation is liked
@@ -266,7 +272,7 @@ export function RightStudioPanel({
             )}
             {editing === 'Erase' && <p className="mina-studio__hint comment">{ERASE_HINT}</p>}
             {/* Over the video being edited only, until the edit is done. */}
-            {currentUrl && (gifRun?.videoUrl === currentUrl || croppingUrl === currentUrl) && (
+            {currentUrl && (gifRun?.videoUrl === currentUrl || editingVideoUrl === currentUrl) && (
               <p className="mina-studio__editing comment">{EDITING_LABEL}</p>
             )}
           </div>
@@ -287,6 +293,8 @@ export function RightStudioPanel({
               crop={crop}
               onCrop={setCrop}
               onStartCrop={() => currentUrl && box && onCrop({ videoUrl: currentUrl, ...box })}
+              video={video}
+              onStartResolution={(resolution, matchas) => currentUrl && onResolution({ videoUrl: currentUrl, resolution }, matchas)}
               pictureCount={shown.length}
               expandRatio={expand}
               onExpandRatio={setExpand}

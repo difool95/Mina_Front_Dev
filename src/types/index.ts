@@ -26,6 +26,7 @@ export type {
   CarouselFingertips,
   EditTool,
   GifRequest,
+  ResolutionRequest,
   CropRequest,
   VideoEditTool,
   VideoToolBar,

@@ -129,6 +129,12 @@
   justify-content: center;
 }
 
+/* Edit Resolution's price: over its CTA, the bar sitting at the panel's bottom. */
+.mina-studio__actions [data-tooltip]::after {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
 /* Crop: its ratios spread evenly over the bar, up to the separator before the CTA. */
 .mina-studio__tool--spread {
   justify-content: space-between;

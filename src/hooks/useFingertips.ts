@@ -1,11 +1,12 @@
-import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 
+import { videoMeta } from '@/lib/media'
 import { GENERATION_POLL_MS, hasEnded } from '@/lib/minaBrief'
 import { queryKeys } from '@/lib/queryKeys'
-import { startCrop, startFingertips, startGif } from '@/services/fingertips.service'
+import { startCrop, startFingertips, startGif, startResolution } from '@/services/fingertips.service'
 import { getGenerationStatus } from '@/services/generations.service'
-import type { CropRequest, EditTool, FingertipsRequest, GifRequest, MmaStatus } from '@/types'
+import type { CropRequest, EditTool, FingertipsRequest, GifRequest, MmaStatus, ResolutionRequest } from '@/types'
 
 /**
  * Starts an edit tool on a picture. The balance is fetched again once the API
@@ -33,6 +34,21 @@ export function useStartCrop() {
   return useMutation({
     mutationFn: ({ token, ...body }: CropRequest & { token: string }) => startCrop(token, body),
   })
+}
+
+/** Starts Edit Resolution on a video; `useGenerationStatus` follows it from there. The balance is fetched again, an upscale being charged. */
+export function useStartResolution(userId: string | undefined) {
+  const client = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ token, ...body }: ResolutionRequest & { token: string }) => startResolution(token, body),
+    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.customer(userId ?? '') }),
+  })
+}
+
+/** A video's length and frame, read once from its metadata: Edit Resolution's label and prices. */
+export function useVideoMeta(url: string | undefined) {
+  return useQuery({ queryKey: queryKeys.videoMeta(url ?? ''), queryFn: () => videoMeta(url!), enabled: Boolean(url), staleTime: Infinity })
 }
 
 //This method is used to get the status of many generations at once. It is used to get the status of all the generations that are currently being processed by the server.

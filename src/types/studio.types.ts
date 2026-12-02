@@ -6,10 +6,10 @@ export type StudioMode = 'create' | 'animate'
 export type EditTool = 'Erase' | 'Expand' | 'No Background' | 'No Subject' | 'SVG' | 'Prompt'
 
 /** Right Studio bottom bar tools over a video */
-export type VideoEditTool = 'Erase' | 'Prompt' | '24fps' | '1080p' | 'Crop' | 'GIF'
+export type VideoEditTool = 'Erase' | 'Prompt' | '24fps' | 'Resolution' | 'Crop' | 'GIF'
 
 /** The video tools that open a bar of their own so far. */
-export type VideoToolBar = Extract<VideoEditTool, 'GIF' | 'Crop'>
+export type VideoToolBar = Extract<VideoEditTool, 'GIF' | 'Crop' | 'Resolution'>
 
 /** Expand's or Crop's ratio: one of the studio's ratios, by its place in STUDIO_RATIOS, turned on its side when landscape. */
 export interface PickedRatio {
@@ -91,6 +91,12 @@ export interface CropRequest {
 export interface GifRequest {
   videoUrl: string
   width: 480 | 1080
+}
+
+/** What Edit Resolution is sent (`POST /api/fingertips/resolution`): the video on show, and the resolution it is made into. */
+export interface ResolutionRequest {
+  videoUrl: string
+  resolution: '720p' | '1080p' | '4k'
 }
 
 ///** One picture added under a "+" pill, in the order it was added. */

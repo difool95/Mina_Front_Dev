@@ -16,6 +16,8 @@ export const queryKeys = {
   generations: (userId: string) => ['generations', userId] as const,
   generationStatus: (generationId: string) => ['generationStatus', generationId] as const,
   likes: (userId: string) => ['likes', userId] as const,
+  /** A video's length and frame, read from its metadata: the same for everyone. */
+  videoMeta: (url: string) => ['videoMeta', url] as const,
   /** The same for everyone, so it takes no id. */
   rates: ['rates'] as const,
 }

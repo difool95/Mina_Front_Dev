@@ -9,6 +9,7 @@ import type {
   Fingertip,
   GifRequest,
   MmaPlatform,
+  ResolutionRequest,
   Ratio,
   StillLane,
   StudioMode,
@@ -77,7 +78,7 @@ export const PANEL_UPLOAD_LABELS: Record<StudioMode, string> = {
 export const EDIT_TOOL_GROUPS: EditTool[][] = [['Erase'], ['Expand', 'No Background', 'No Subject', 'SVG'], ['Prompt']]
 
 /** The edit menu over a video, its tools in groups between separators. */
-export const VIDEO_EDIT_TOOL_GROUPS: VideoEditTool[][] = [['Erase', 'Prompt'], ['24fps', '1080p', 'Crop', 'GIF']]
+export const VIDEO_EDIT_TOOL_GROUPS: VideoEditTool[][] = [['Erase', 'Prompt'], ['24fps', 'Resolution', 'Crop', 'GIF']]
 
 /** Edit GIF's two CTAs, by the GIF's width in pixels (its height follows the video's shape). */
 export const GIF_SIZES: { width: GifRequest['width']; label: string }[] = [
@@ -85,8 +86,30 @@ export const GIF_SIZES: { width: GifRequest['width']; label: string }[] = [
   { width: 1080, label: 'LinkedIn (1080p)' },
 ]
 
+/**
+ * Edit Resolution's CTAs, by the short side of the video they make (a 9:16 1080p is 1080 × 1920), and what an
+ * upscale to them costs for every 5 seconds of the video, as the API charges it. A lower one is free (ffmpeg).
+ */
+export const VIDEO_RESOLUTIONS: { resolution: ResolutionRequest['resolution']; label: string; shortSide: number; matchasPer5s: number }[] = [
+  { resolution: '720p', label: '720p', shortSide: 720, matchasPer5s: 0 },
+  { resolution: '1080p', label: '1080p', shortSide: 1080, matchasPer5s: 2 },
+  { resolution: '4k', label: '4K', shortSide: 2160, matchasPer5s: 8 },
+]
+
+/** What making `video` into `target` costs, to the tenth of a matcha: nothing unless it is an upscale. */
+export function resolutionMatchas(target: (typeof VIDEO_RESOLUTIONS)[number], video: { seconds: number; width: number; height: number }) {
+  return target.shortSide > Math.min(video.width, video.height) ? Math.round((video.seconds / 5) * target.matchasPer5s * 10) / 10 : 0
+}
+
+/** The video's own resolution: the closest of VIDEO_RESOLUTIONS to its short side, the menu's label and the bar's faint CTA. */
+export function videoResolution(video: { width: number; height: number }) {
+  const short = Math.min(video.width, video.height)
+
+  return VIDEO_RESOLUTIONS.reduce((best, entry) => (Math.abs(entry.shortSide - short) < Math.abs(best.shortSide - short) ? entry : best))
+}
+
 /** The video tools with a bar of their own: paging onto a picture leaves them for the menu. */
-export const VIDEO_TOOL_BARS: VideoToolBar[] = ['GIF', 'Crop']
+export const VIDEO_TOOL_BARS: VideoToolBar[] = ['GIF', 'Crop', 'Resolution']
 
 /**
  * Crop's box over a video, as fractions (0 to 1) of the video from its top-left corner, as the API takes it: as big

@@ -11,11 +11,14 @@ import {
   RATIO_ICONS,
   STUDIO_RATIOS,
   VIDEO_EDIT_TOOL_GROUPS,
+  VIDEO_RESOLUTIONS,
   VIDEO_TOOL_BARS,
+  resolutionMatchas,
   studioRatio,
+  videoResolution,
 } from '@/lib/studio'
 import { useLongPress } from '@/hooks/useLongPress'
-import type { EditTool, GifRequest, PickedRatio, VideoEditTool, VideoToolBar } from '@/types'
+import type { EditTool, GifRequest, PickedRatio, ResolutionRequest, VideoEditTool, VideoToolBar } from '@/types'
 
 /**
  * The right panel's bar while editing: the edit menu, or the bar of the tool
@@ -34,14 +37,20 @@ export function RightStudioEditBar({
   crop,
   onCrop,
   onStartCrop,
+  video,
+  onStartResolution,
   pictureCount,
   expandRatio,
   onExpandRatio,
 }: {
+  /** The video on show's length and frame, once read: the menu's resolution label and the Resolution bar's prices. */
+  video: { seconds: number; width: number; height: number } | undefined
+  /** Edit Resolution on the video on show, at `matchas` (0 for a downscale). */
+  onStartResolution: (resolution: ResolutionRequest['resolution'], matchas: number) => void
   editing: EditTool | VideoToolBar | 'menu'
   /** null goes back to the panel's normal bar. */
   onEditingChange: (next: EditTool | VideoToolBar | 'menu' | null) => void
-  /** A video on show: the menu lists the video tools (Erase, Prompt, 24fps, 1080p, Crop, GIF); GIF and Crop have a bar so far. */
+  /** A video on show: the menu lists the video tools (Erase, Prompt, 24fps, Resolution, Crop, GIF); GIF, Crop and Resolution have a bar so far. */
   isVideo: boolean
   /** Held by the panel, which draws Crop's frame over the video. */
   crop: PickedRatio
@@ -125,7 +134,7 @@ export function RightStudioEditBar({
                 type="button"
                 key={tool}
                 //this line changes the editting mode to the tool that was clicked on (it changes the editing state to the tool that was clicked on)
-                // Of the video tools, only GIF and Crop have a bar of their own yet.
+                // Of the video tools, only GIF, Crop and Resolution have a bar of their own yet.
                 onClick={
                   !isVideo
                     ? () => onEditingChange(tool as EditTool)
@@ -134,7 +143,8 @@ export function RightStudioEditBar({
                       : undefined
                 }
               >
-                {tool}
+                {/* Resolution shows the video's own (720p, 1080p or 4K) once read. */}
+                {tool === 'Resolution' && video ? videoResolution(video).label : tool}
               </button>
             ))}
           </Fragment>
@@ -162,6 +172,35 @@ export function RightStudioEditBar({
         {back}
         <div className="mina-studio__tool">{email}</div>
         {linkedIn}
+      </div>
+    )
+  }
+
+  // Edit Resolution: a CTA per resolution, the video's own faint; hovering an upscale shows its price.
+  if (editing === 'Resolution') {
+    const [low, mid, high] = VIDEO_RESOLUTIONS.map((target) => {
+      const isOwn = video && videoResolution(video) === target
+      const matchas = video ? resolutionMatchas(target, video) : 0
+
+      return (
+        <button
+          className={`mina-studio__action body-text-button button ${isOwn ? 'faint' : 'underline'}`}
+          type="button"
+          key={target.resolution}
+          disabled={isBusy || !video || isOwn}
+          data-tooltip={matchas ? `${matchas} Matcha` : undefined}
+          onClick={() => onStartResolution(target.resolution, matchas)}
+        >
+          {target.label}
+        </button>
+      )
+    })
+
+    return (
+      <div className="mina-studio__actions mina-studio__actions--edit">
+        {back}
+        <div className="mina-studio__tool mina-studio__tool--spread">{low}{mid}</div>
+        {high}
       </div>
     )
   }
