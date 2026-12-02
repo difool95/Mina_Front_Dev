@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
+import { useVideoMeta } from '@/hooks/useFingertips'
 import { isMotion, promptOf, ratioOf } from '@/lib/generations'
 import { cfImage, COPY_FLASH_MS, COPY_HOLD_MS, FULLSCREEN_WIDTH, isOnVideoControls } from '@/lib/media'
 import type { MegaGeneration } from '@/types/generation.types'
@@ -237,7 +238,10 @@ export function CreationFullScreen({
   // `.mina-video` takes its size from whatever contains it, so the box has to
   // be cut to the creation's own shape or the controls would span the viewport
   // rather than the clip. Vertical is the safe default for an unknown platform.
-  const [ratioWidth, ratioHeight] = (ratioOf(displayed) ?? '9:16').split(':').map(Number)
+  // An edited clip (Crop, Resolution) has no platform: its shape is read from the clip itself.
+  const platformRatio = ratioOf(displayed)
+  const { data: clip } = useVideoMeta(motion && !platformRatio ? url : undefined)
+  const [ratioWidth, ratioHeight] = (platformRatio ?? (clip ? `${clip.width}:${clip.height}` : '9:16')).split(':').map(Number)
 
   return (
     <dialog
