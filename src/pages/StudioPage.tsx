@@ -9,14 +9,14 @@ import { RightStudioPanel } from '@/components/studio/RightStudioPanel'
 import { RoleTagCard } from '@/components/RoleTagCard'
 import { useAccountSetup } from '@/hooks/useAccounts'
 import { useCustomerCredits } from '@/hooks/useCustomerCredits'
-import { useFingertipsStatuses, useStartCrop, useStartFingertips, useStartGif, useStartResolution } from '@/hooks/useFingertips'
+import { useFingertipsStatuses, useStartCrop, useStartFingertips, useStartFps, useStartGif, useStartResolution } from '@/hooks/useFingertips'
 import { useDownloadMedia, useGenerationStatus, useStartAnimateGeneration, useStartStillGeneration } from '@/hooks/useGenerations'
 import { MINA_LOGO_URL } from '@/lib/constants'
 import { hasEnded, minaLine } from '@/lib/minaBrief'
 import { studioSession } from '@/lib/sessionStorage/studioSession'
 import { FINGERTIPS_MATCHAS, GIF_FILENAME, NEED_MATCHA_LINE, STILL_LANES, STUDIO_RATIOS, studioRatio, withScene } from '@/lib/studio'
 import { useAuth } from '@/providers/AuthProvider'
-import type { AspectRatio, CropRequest, EditTool, GifRequest, GenerationProgress, PickedBrandMemoryPictures, MinaBlockHandle, MmaStatus, ResolutionRequest, StudioMode, StudioUpload } from '@/types'
+import type { AspectRatio, CropRequest, EditTool, FpsRequest, GifRequest, GenerationProgress, PickedBrandMemoryPictures, MinaBlockHandle, MmaStatus, ResolutionRequest, StudioMode, StudioUpload } from '@/types'
 import type { AnimatePicked, AnimateUpload } from '@/types'
 
 import './StudioPage.css'
@@ -222,6 +222,16 @@ export function StudioPage() {
     startResolution.mutate({ token: session.access_token, ...request })
   }
 
+  // Edit FPS on a video: a higher frame rate costs `matchas` (checked as Resolution's is), a lower one is free.
+  const startFps = useStartFps(session?.user.id)
+  const fpsId = startFps.data?.generationId
+  const fpsProgress = useGenerationStatus(fpsId, session?.user.id)
+  const makeFps = (request: FpsRequest, matchas: number) => {
+    if (!session || minaStatus) return
+    if (hasCredits && (credits?.mg_credits ?? 0) < matchas) return block.current?.sayWarning(NEED_MATCHA_LINE)
+    startFps.mutate({ token: session.access_token, ...request })
+  }
+
   // ─── Shared by both (Edit tools + Create) ───
   //We get the generations from the studio session storage and set them to the state variable generations.
   const [generations, setGenerations] = useState<string[]>(() => studioSession.read().generations ?? [])
@@ -243,6 +253,9 @@ export function StudioPage() {
   } else if (resolutionId) {
     // Edit Resolution: Mina talks about the new video.
     running = resolutionProgress
+  } else if (fpsId) {
+    // Edit FPS: Mina talks about the new video.
+    running = fpsProgress
   } else if (allIds.length) {
     // Vectorize All: Mina talks about one of its generations at a time.
     if (allWorking !== -1) {
@@ -289,6 +302,7 @@ export function StudioPage() {
     startGif.reset()
     startCrop.reset()
     startResolution.reset()
+    startFps.reset()
   }
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   // Mina types in the brief from the click until the generation has ended and she has said so;
@@ -296,7 +310,7 @@ export function StudioPage() {
   // A Create or a Tweak was clicked (the request is on its way) or is running (it has an id to poll).
   const isCreating = startGeneration.isPending || Boolean(generationId)
   //All the variables are reset once the generation has ended and EndMina is called.
-  const isEditing = startEdit.isPending || Boolean(editId) || allIds.length > 0 || startGif.isPending || Boolean(gifId) || startCrop.isPending || Boolean(cropId) || startResolution.isPending || Boolean(resolutionId)
+  const isEditing = startEdit.isPending || Boolean(editId) || allIds.length > 0 || startGif.isPending || Boolean(gifId) || startCrop.isPending || Boolean(cropId) || startResolution.isPending || Boolean(resolutionId) || startFps.isPending || Boolean(fpsId)
 
   let minaStatus: MmaStatus | undefined
   if (isCreating || isEditing) {
@@ -401,15 +415,18 @@ export function StudioPage() {
         // The GIF being made (its video and width), from the click until Mina has said it is done.
         gifRun={startGif.isPending || gifId ? startGif.variables : undefined}
         onCrop={makeCrop}
-        // The video being cropped or resized, from the click until Mina has said it is done.
+        // The video being cropped, resized or given a new frame rate, from the click until Mina has said it is done.
         editingVideoUrl={
           startCrop.isPending || cropId
             ? startCrop.variables?.videoUrl
             : startResolution.isPending || resolutionId
               ? startResolution.variables?.videoUrl
-              : undefined
+              : startFps.isPending || fpsId
+                ? startFps.variables?.videoUrl
+                : undefined
         }
         onResolution={makeResolution}
+        onFps={makeFps}
         //we delete the upload from the uploads state and also remove it from the generations state. This ensures that the deleted upload is no longer displayed in the right studio panel
         //and is not available for use in the generation process.
         onRemove={(url) => {

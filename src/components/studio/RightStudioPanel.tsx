@@ -22,7 +22,7 @@ import {
   studioRatio,
 } from '@/lib/studio'
 import { useAuth } from '@/providers/AuthProvider'
-import type { AnimateUpload, AspectRatio, CropRequest, EditTool, GifRequest, PickedRatio, ResolutionRequest, StudioMode, StudioUpload, VideoToolBar } from '@/types'
+import type { AnimateUpload, AspectRatio, CropRequest, EditTool, FpsRequest, GifRequest, PickedRatio, ResolutionRequest, StudioMode, StudioUpload, VideoToolBar } from '@/types'
 
 import { Carousel } from '../Carousel'
 import { RightStudioEditBar } from './RightStudioEditBar'
@@ -49,6 +49,7 @@ export function RightStudioPanel({
   onCrop,
   editingVideoUrl,
   onResolution,
+  onFps,
   onRemove,
 }: {
   mode: StudioMode
@@ -83,6 +84,8 @@ export function RightStudioPanel({
   editingVideoUrl: string | undefined
   /** Edit Resolution: the video on show made into `request.resolution`, at `matchas` (0 for a downscale). */
   onResolution: (request: ResolutionRequest, matchas: number) => void
+  /** Edit FPS: the video on show made into `request.fps`, at `matchas` (0 for a lower frame rate). */
+  onFps: (request: FpsRequest, matchas: number) => void
   /** The delete fingertip: takes the picture on show out of the studio. */
   onRemove: (url: string) => void
 }) {
@@ -98,7 +101,7 @@ export function RightStudioPanel({
   const currentUrl = shown[current]
   // A video on show has its own bar: Set Frame for Set Scene, and the video edit menu.
   const isVideo = Boolean(currentUrl && isVideoUrl(currentUrl))
-  // Its length and frame, read from its metadata: Edit Resolution's label and prices.
+  // Its length, frame and frame rate, read from its metadata: Edit Resolution's and Edit FPS's labels and prices.
   const { data: video } = useVideoMeta(isVideo ? currentUrl : undefined)
   const download = useDownloadMedia()
   /////////////////////////////////////////we need to know the generation id from the currentUrl to check if it is liked or not. We get the userId from the session and use it to fetch all
@@ -295,6 +298,7 @@ export function RightStudioPanel({
               onStartCrop={() => currentUrl && box && onCrop({ videoUrl: currentUrl, ...box })}
               video={video}
               onStartResolution={(resolution, matchas) => currentUrl && onResolution({ videoUrl: currentUrl, resolution }, matchas)}
+              onStartFps={(fps, matchas) => currentUrl && onFps({ videoUrl: currentUrl, fps }, matchas)}
               pictureCount={shown.length}
               expandRatio={expand}
               onExpandRatio={setExpand}

@@ -1,5 +1,5 @@
 import { FINGERTIPS_PATHS } from '@/lib/studio'
-import type { CropRequest, EditTool, FingertipsRequest, GifRequest, ResolutionRequest, StillGenerationResult } from '@/types'
+import type { CropRequest, EditTool, FingertipsRequest, FpsRequest, GifRequest, ResolutionRequest, StillGenerationResult } from '@/types'
 
 import { apiPost } from './api.client'
 
@@ -23,6 +23,11 @@ export function startCrop(token: string, body: CropRequest) {
 /** Starts Edit Resolution on a video: an upscale is charged (priced by the API from the video), a downscale is free. */
 export function startResolution(token: string, body: ResolutionRequest) {
   return apiPost<StillGenerationResult>('/api/fingertips/resolution', token, body)
+}
+
+/** Starts Edit FPS on a video: a higher frame rate is charged (priced by the API from the video), a lower one is free. */
+export function startFps(token: string, body: FpsRequest) {
+  return apiPost<StillGenerationResult>('/api/fingertips/fps', token, body)
 }
 
 /** Starts Edit GIF on a video: free, so nothing is charged; the studio follows the generation as it does an edit's. */

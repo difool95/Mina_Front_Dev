@@ -4,9 +4,9 @@ import { useEffect } from 'react'
 import { videoMeta } from '@/lib/media'
 import { GENERATION_POLL_MS, hasEnded } from '@/lib/minaBrief'
 import { queryKeys } from '@/lib/queryKeys'
-import { startCrop, startFingertips, startGif, startResolution } from '@/services/fingertips.service'
+import { startCrop, startFingertips, startFps, startGif, startResolution } from '@/services/fingertips.service'
 import { getGenerationStatus } from '@/services/generations.service'
-import type { CropRequest, EditTool, FingertipsRequest, GifRequest, MmaStatus, ResolutionRequest } from '@/types'
+import type { CropRequest, EditTool, FingertipsRequest, FpsRequest, GifRequest, MmaStatus, ResolutionRequest } from '@/types'
 
 /**
  * Starts an edit tool on a picture. The balance is fetched again once the API
@@ -46,7 +46,17 @@ export function useStartResolution(userId: string | undefined) {
   })
 }
 
-/** A video's length and frame, read once from its metadata: Edit Resolution's label and prices. */
+/** Starts Edit FPS on a video; `useGenerationStatus` follows it from there. The balance is fetched again, a higher frame rate being charged. */
+export function useStartFps(userId: string | undefined) {
+  const client = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ token, ...body }: FpsRequest & { token: string }) => startFps(token, body),
+    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.customer(userId ?? '') }),
+  })
+}
+
+/** A video's length, frame and frame rate, read once from its metadata: Edit Resolution's and Edit FPS's labels and prices. */
 export function useVideoMeta(url: string | undefined) {
   return useQuery({ queryKey: queryKeys.videoMeta(url ?? ''), queryFn: () => videoMeta(url!), enabled: Boolean(url), staleTime: Infinity })
 }

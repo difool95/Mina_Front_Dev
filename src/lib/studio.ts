@@ -10,6 +10,7 @@ import type {
   GifRequest,
   MmaPlatform,
   ResolutionRequest,
+  FpsRequest,
   Ratio,
   StillLane,
   StudioMode,
@@ -78,7 +79,7 @@ export const PANEL_UPLOAD_LABELS: Record<StudioMode, string> = {
 export const EDIT_TOOL_GROUPS: EditTool[][] = [['Erase'], ['Expand', 'No Background', 'No Subject', 'SVG'], ['Prompt']]
 
 /** The edit menu over a video, its tools in groups between separators. */
-export const VIDEO_EDIT_TOOL_GROUPS: VideoEditTool[][] = [['Erase', 'Prompt'], ['24fps', 'Resolution', 'Crop', 'GIF']]
+export const VIDEO_EDIT_TOOL_GROUPS: VideoEditTool[][] = [['Erase', 'Prompt'], ['FPS', 'Resolution', 'Crop', 'GIF']]
 
 /** Edit GIF's two CTAs, by the GIF's width in pixels (its height follows the video's shape). */
 export const GIF_SIZES: { width: GifRequest['width']; label: string }[] = [
@@ -109,7 +110,29 @@ export function videoResolution(video: { width: number; height: number }) {
 }
 
 /** The video tools with a bar of their own: paging onto a picture leaves them for the menu. */
-export const VIDEO_TOOL_BARS: VideoToolBar[] = ['GIF', 'Crop', 'Resolution']
+export const VIDEO_TOOL_BARS: VideoToolBar[] = ['GIF', 'Crop', 'Resolution', 'FPS']
+
+/**
+ * Edit FPS's CTAs, in frames a second, and what raising the video to them costs for every 5 seconds of it, as the
+ * API charges it (BytePlus's frame interpolation). A lower one is free (ffmpeg).
+ */
+export const VIDEO_FPS: { fps: FpsRequest['fps']; matchasPer5s: number }[] = [
+  { fps: 12, matchasPer5s: 0 },
+  { fps: 24, matchasPer5s: 0.2 },
+  { fps: 30, matchasPer5s: 0.2 },
+  { fps: 60, matchasPer5s: 0.5 },
+  { fps: 120, matchasPer5s: 1 },
+]
+
+/** The video's own frame rate: the closest of VIDEO_FPS (a 23.976 is 24), the menu's label and the bar's faint CTA. */
+export function videoFps(fps: number) {
+  return VIDEO_FPS.reduce((best, entry) => (Math.abs(entry.fps - fps) < Math.abs(best.fps - fps) ? entry : best))
+}
+
+/** What making `video` into `target` costs, to the tenth of a matcha: nothing unless it raises its frame rate. */
+export function fpsMatchas(target: (typeof VIDEO_FPS)[number], video: { seconds: number; fps: number }) {
+  return target.fps > Math.round(video.fps) ? Math.round((video.seconds / 5) * target.matchasPer5s * 10) / 10 : 0
+}
 
 /**
  * Crop's box over a video, as fractions (0 to 1) of the video from its top-left corner, as the API takes it: as big

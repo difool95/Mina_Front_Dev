@@ -15,6 +15,7 @@ import {
   type ConversionVideoOptions,
   type InputFormat,
   type OutputFormat,
+  UrlSource,
   type VideoSample,
 } from 'mediabunny'
 
@@ -489,15 +490,28 @@ function holdLastFrame(end: number, until: number) {
 }
 //////////////////////Animate (Mode)//////////////////////////////
 
-/** A video's length and frame, read from its URL's metadata alone: the file itself is not downloaded. */
-export function videoMeta(url: string) {
-  return new Promise<{ seconds: number; width: number; height: number }>((resolve, reject) => {
-    const video = document.createElement('video')
-    video.preload = 'metadata'
-    video.onloadedmetadata = () => resolve({ seconds: video.duration, width: video.videoWidth, height: video.videoHeight })
-    video.onerror = () => reject(new Error(`Could not read ${url}`))
-    video.src = url
-  })
+/**
+ * A video's length, frame and frame rate, read from its URL's metadata alone: the file itself is not downloaded.
+ * A browser's video element has no frame rate, so Mediabunny reads it from the file's packet table; a file it
+ * cannot read that way still gives the rest, with no `fps`.
+ */
+export async function videoMeta(url: string) {
+  const [frame, fps] = await Promise.all([
+    new Promise<{ seconds: number; width: number; height: number }>((resolve, reject) => {
+      const video = document.createElement('video')
+      video.preload = 'metadata'
+      video.onloadedmetadata = () => resolve({ seconds: video.duration, width: video.videoWidth, height: video.videoHeight })
+      video.onerror = () => reject(new Error(`Could not read ${url}`))
+      video.src = url
+    }),
+    new Input({ source: new UrlSource(url), formats: ALL_FORMATS })
+      .getPrimaryVideoTrack()
+      .then((track) => track?.computePacketStats(50))
+      .then((stats) => stats?.averagePacketRate)
+      .catch(() => undefined),
+  ])
+
+  return { ...frame, fps }
 }
 
 /** A picture's size, from its file or its URL (a scene library picture). */

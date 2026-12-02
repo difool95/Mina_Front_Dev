@@ -6,10 +6,10 @@ export type StudioMode = 'create' | 'animate'
 export type EditTool = 'Erase' | 'Expand' | 'No Background' | 'No Subject' | 'SVG' | 'Prompt'
 
 /** Right Studio bottom bar tools over a video */
-export type VideoEditTool = 'Erase' | 'Prompt' | '24fps' | 'Resolution' | 'Crop' | 'GIF'
+export type VideoEditTool = 'Erase' | 'Prompt' | 'FPS' | 'Resolution' | 'Crop' | 'GIF'
 
 /** The video tools that open a bar of their own so far. */
-export type VideoToolBar = Extract<VideoEditTool, 'GIF' | 'Crop' | 'Resolution'>
+export type VideoToolBar = Extract<VideoEditTool, 'GIF' | 'Crop' | 'Resolution' | 'FPS'>
 
 /** Expand's or Crop's ratio: one of the studio's ratios, by its place in STUDIO_RATIOS, turned on its side when landscape. */
 export interface PickedRatio {
@@ -25,6 +25,12 @@ export interface ErasePoint {
 
 //** The kind of upload, which determines which library it can be picked from. */
 export type UploadKind = 'scene' | 'logo' | 'product'
+
+/** What Edit FPS is sent (`POST /api/fingertips/fps`): the video on show, and the frame rate it is made into. */
+export interface FpsRequest {
+  videoUrl: string
+  fps: 12 | 24 | 30 | 60 | 120
+}
 
 ///** One picture added under a "+" pill, in the order it was added. */
 /** What the prompt block can ask of its brief through `ref`. */

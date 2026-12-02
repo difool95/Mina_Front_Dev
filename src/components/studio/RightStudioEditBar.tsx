@@ -11,14 +11,17 @@ import {
   RATIO_ICONS,
   STUDIO_RATIOS,
   VIDEO_EDIT_TOOL_GROUPS,
+  VIDEO_FPS,
   VIDEO_RESOLUTIONS,
   VIDEO_TOOL_BARS,
+  fpsMatchas,
   resolutionMatchas,
   studioRatio,
+  videoFps,
   videoResolution,
 } from '@/lib/studio'
 import { useLongPress } from '@/hooks/useLongPress'
-import type { EditTool, GifRequest, PickedRatio, ResolutionRequest, VideoEditTool, VideoToolBar } from '@/types'
+import type { EditTool, FpsRequest, GifRequest, PickedRatio, ResolutionRequest, VideoEditTool, VideoToolBar } from '@/types'
 
 /**
  * The right panel's bar while editing: the edit menu, or the bar of the tool
@@ -39,18 +42,21 @@ export function RightStudioEditBar({
   onStartCrop,
   video,
   onStartResolution,
+  onStartFps,
   pictureCount,
   expandRatio,
   onExpandRatio,
 }: {
-  /** The video on show's length and frame, once read: the menu's resolution label and the Resolution bar's prices. */
-  video: { seconds: number; width: number; height: number } | undefined
+  /** The video on show's length, frame and frame rate, once read: the menu's labels and the Resolution and FPS bars' prices. */
+  video: { seconds: number; width: number; height: number; fps?: number } | undefined
   /** Edit Resolution on the video on show, at `matchas` (0 for a downscale). */
   onStartResolution: (resolution: ResolutionRequest['resolution'], matchas: number) => void
+  /** Edit FPS on the video on show, at `matchas` (0 for a lower frame rate). */
+  onStartFps: (fps: FpsRequest['fps'], matchas: number) => void
   editing: EditTool | VideoToolBar | 'menu'
   /** null goes back to the panel's normal bar. */
   onEditingChange: (next: EditTool | VideoToolBar | 'menu' | null) => void
-  /** A video on show: the menu lists the video tools (Erase, Prompt, 24fps, Resolution, Crop, GIF); GIF, Crop and Resolution have a bar so far. */
+  /** A video on show: the menu lists the video tools (Erase, Prompt, FPS, Resolution, Crop, GIF); GIF, Crop, Resolution and FPS have a bar so far. */
   isVideo: boolean
   /** Held by the panel, which draws Crop's frame over the video. */
   crop: PickedRatio
@@ -134,7 +140,7 @@ export function RightStudioEditBar({
                 type="button"
                 key={tool}
                 //this line changes the editting mode to the tool that was clicked on (it changes the editing state to the tool that was clicked on)
-                // Of the video tools, only GIF, Crop and Resolution have a bar of their own yet.
+                // Of the video tools, only GIF, Crop, Resolution and FPS have a bar of their own yet.
                 onClick={
                   !isVideo
                     ? () => onEditingChange(tool as EditTool)
@@ -143,8 +149,8 @@ export function RightStudioEditBar({
                       : undefined
                 }
               >
-                {/* Resolution shows the video's own (720p, 1080p or 4K) once read. */}
-                {tool === 'Resolution' && video ? videoResolution(video).label : tool}
+                {/* Resolution and FPS show the video's own (720p, 1080p or 4K; 24fps...) once read. */}
+                {tool === 'Resolution' && video ? videoResolution(video).label : tool === 'FPS' && video?.fps ? `${videoFps(video.fps).fps}fps` : tool}
               </button>
             ))}
           </Fragment>
@@ -200,6 +206,34 @@ export function RightStudioEditBar({
       <div className="mina-studio__actions mina-studio__actions--edit">
         {back}
         {/* Spread over the bar: 720p by the back button, 1080p in the middle, 4K at the end. */}
+        <div className="mina-studio__tool mina-studio__tool--spread mina-studio__tool--flush">{ctas}</div>
+      </div>
+    )
+  }
+
+  // Edit FPS: a CTA per frame rate, the video's own faint; hovering a higher one shows its price.
+  if (editing === 'FPS') {
+    const own = video?.fps ? videoFps(video.fps) : undefined
+    const ctas = VIDEO_FPS.map((target) => {
+      const matchas = own ? fpsMatchas(target, { seconds: video!.seconds, fps: video!.fps! }) : 0
+
+      return (
+        <button
+          className={`mina-studio__action body-text-button button ${target === own ? 'faint' : 'underline'}`}
+          type="button"
+          key={target.fps}
+          disabled={isBusy || !own || target === own}
+          data-tooltip={matchas ? `${matchas} Matcha` : undefined}
+          onClick={() => onStartFps(target.fps, matchas)}
+        >
+          {target.fps}fps
+        </button>
+      )
+    })
+
+    return (
+      <div className="mina-studio__actions mina-studio__actions--edit">
+        {back}
         <div className="mina-studio__tool mina-studio__tool--spread mina-studio__tool--flush">{ctas}</div>
       </div>
     )
