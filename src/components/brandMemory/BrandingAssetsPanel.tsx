@@ -43,6 +43,8 @@ export function BrandingAssetsPanel({ memory, onClose }: { memory: BrandMemory; 
   const deleteImage = useDeleteStudioImage()
   //This hook is called for update/delete a brand memory
   const updateMemory = useUpdateBrandMemory(userId)
+  // The Save CTA's own, so it says "Saving..." for its save only, not for a picture moved or Vision toggled.
+  const saveDraft = useUpdateBrandMemory(userId)
   //This hook is called to delete a brand memory from the database
   const deleteMemories = useDeleteBrandMemories(userId)
 
@@ -240,10 +242,11 @@ export function BrandingAssetsPanel({ memory, onClose }: { memory: BrandMemory; 
           <button
             className="mina-assets__save h3 underline button"
             type="button"
-            disabled={!hasUnsavedChanges || updateMemory.isPending}
-            onClick={() => save({ ...vars, ...draft })}
+            disabled={!hasUnsavedChanges || updateMemory.isPending || saveDraft.isPending}
+            // Saved, the panel closes.
+            onClick={() => saveDraft.mutate({ mgId: memory.mg_id, vars: { ...vars, ...draft } }, { onSuccess: onClose })}
           >
-            Save
+            {saveDraft.isPending ? 'Saving...' : 'Save'}
           </button>
         </Row>
       </Table>
