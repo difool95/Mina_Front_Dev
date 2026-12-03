@@ -75,7 +75,7 @@ export function CreationOtherPanel({ generation, isOpen, onToggle }: CreationOth
   const onAction: Record<string, () => void> = {
     // We get the generation url and put it as scene while saving it in studio Session
     'Set scene': () =>
-      openStudio({ uploads: withScene(studioSession.read().uploads ?? [], generation.mg_output_url ?? '') }),
+      openStudio({ mode: 'create', uploads: withScene(studioSession.read().uploads ?? [], generation.mg_output_url ?? '') }),
     // The picture goes to Animate's Frame & Elements pill, first, as the start frame.
     Animate: () =>
       openStudio({

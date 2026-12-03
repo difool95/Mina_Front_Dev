@@ -573,10 +573,11 @@ export function MinaBlock({
   const [leavingUpload, setLeavingUpload] = useState<UploadKind | null>(null)
 
   //the animation is simple if the block is already open, or if we refresh the page and the brief is already filled, otherwise it is long,
-  //  this is used to determine which animation to play when the block opens
+  //  this is used to determine which animation to play when the block opens. Either mode's uploads open it, so the
+  //  profile's Set scene and Animate both arrive on an open block.
   const [animation, setAnimation] = useState<'long' | 'simple' | null>(() => {
     const { brief, locked } = studioSession.read()
-    return brief || locked || uploads.length ? 'simple' : null
+    return brief || locked || uploads.length || animateUploads.length ? 'simple' : null
   })
   const [simpleRuns, setSimpleRuns] = useState(0)
   const [openLibrary, setOpenLibrary] = useState<'scene' | 'content' | null>(null)
