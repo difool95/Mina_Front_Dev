@@ -28,7 +28,9 @@ import './StudioPage.css'
  * yet, so the two panels are laid out and left inert.
  */
 export function StudioPage() {
-  const [mode, setMode] = useState<StudioMode>('create')
+  // Kept in sessionStorage like the pills, so a Re-create from the profile opens the mode its creation was made in.
+  const [mode, setMode] = useState<StudioMode>(() => studioSession.read().mode ?? 'create')
+  useEffect(() => studioSession.save({ mode }), [mode])
   const block = useRef<MinaBlockHandle>(null)
   // Held here rather than in the block: the panel beside it shows them too.
   const [uploads, setUploads] = useState<StudioUpload[]>(() => studioSession.read().uploads ?? [])

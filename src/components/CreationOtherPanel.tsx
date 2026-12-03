@@ -74,7 +74,7 @@ export function CreationOtherPanel({ generation, isOpen, onToggle }: CreationOth
     // We get the generation url and put it as scene while saving it in studio Session
     'Set scene': () =>
       openStudio({ uploads: withScene(studioSession.read().uploads ?? [], generation.mg_output_url ?? '') }),
-    // The brief, pictures, ratio and lane this creation was made with replace the studio's own.
+    // The brief, uploads, ratio and pills this creation was made with replace the studio's own, in its mode.
     'Re-create': () => openStudio(recreateOf(generation)),
   }
 

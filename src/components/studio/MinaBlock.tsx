@@ -476,14 +476,19 @@ export function MinaBlock({
         })
 
   //////////////////////Animate (Mode)//////////////////////////////
-  const [resolutionIndex, setResolutionIndex] = useState(0)
+  // Kept in sessionStorage like the ratio, so a Re-create from the profile can set them.
+  const [resolutionIndex, setResolutionIndex] = useState(() => studioSession.read().resolutionIndex ?? 0)
   // In seconds: a tap picks the next preset, a hold lets the user type any whole number in range.
-  const [pickedDuration, setDuration] = useState(parseInt(ANIMATE_DURATIONS[0]))
+  const [pickedDuration, setDuration] = useState(() => studioSession.read().durationSeconds ?? parseInt(ANIMATE_DURATIONS[0]))
   // An attached video, else audio, sets the length: the render keeps it, so the price follows it too.
   const lockedDuration = mediaDuration(animateUploads)
   const duration = lockedDuration ?? pickedDuration
   const resolution = ANIMATE_RESOLUTIONS[resolutionIndex]!
-  const [isSoundOn, setIsSoundOn] = useState(true)
+  const [isSoundOn, setIsSoundOn] = useState(() => studioSession.read().isSoundOn ?? true)
+  useEffect(
+    () => studioSession.save({ resolutionIndex, durationSeconds: pickedDuration, isSoundOn }),
+    [resolutionIndex, pickedDuration, isSoundOn],
+  )
   // Only files already on R2 go, in the row's order: the first picture is the start frame.
   const animatePicked = (): AnimatePicked => {
     const sent: AnimateUpload[] = []

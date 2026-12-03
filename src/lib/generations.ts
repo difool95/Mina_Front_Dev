@@ -1,6 +1,6 @@
 import { isVideoUrl } from '@/lib/media'
-import { studioSetup } from '@/lib/studio'
-import type { StudioSetup } from '@/types'
+import { ANIMATE_RESOLUTIONS, clampAnimateDuration, studioSetup } from '@/lib/studio'
+import type { StudioSession, StudioSetup } from '@/types'
 import type {
   FingertipsMmaVars,
   MegaGeneration,
@@ -112,7 +112,7 @@ export function detailsOf(generation: MegaGeneration) {
   return {
     type: vars?.mode ?? '',
     mode: (still ? inputs?.still_lane : inputs?.video_lane) ?? '',
-    resolution: (still ? inputs?.resolution : inputs?.mode) ?? '',
+    resolution: (still ? inputs?.resolution : (inputs?.mode ?? vars?.meta?.billing?.resolution)) ?? '',
     ratio: inputs?.aspect_ratio ?? '',
     // Creations made before billing was recorded all cost exactly one.
     matchas: vars?.meta?.billing?.matchas ?? 1,
@@ -132,16 +132,43 @@ export function uploadsOf(generation: MegaGeneration): StudioSetup['uploads'] {
   }))
 }
 
-/** The studio as it stood when the creation was made, read out of `mg_mma_vars`. */
-export function recreateOf(generation: MegaGeneration) {
-  const inputs = generation.mg_mma_vars?.inputs
-
-  return studioSetup({
+/**
+ * The studio as it stood when the creation was made, read out of `mg_mma_vars`, in the mode it was made in.
+ * An Animate's upload row comes back by kind (pictures, videos, sounds), the pictures in their order, so the
+ * start frame stays first. Older Animates kept only the resolution and length they were charged for.
+ */
+export function recreateOf(generation: MegaGeneration): Partial<StudioSession> {
+  const vars = generation.mg_mma_vars
+  const inputs = vars?.inputs
+  const isAnimate = generation.mg_mma_mode?.toLowerCase() === 'video'
+  const { brief, locked, ratioIndex, isLandscape, uploads, lane } = studioSetup({
     brief: inputs?.brief ?? '',
     lane: inputs?.still_lane,
-    aspectRatio: inputs?.aspect_ratio,
-    uploads: uploadsOf(generation),
+    aspectRatio: inputs?.aspect_ratio ?? ratioOf(generation),
+    uploads: isAnimate ? [] : uploadsOf(generation),
   })
+  if (!isAnimate) return { mode: 'create', brief, locked, ratioIndex, isLandscape, uploads, lane }
+
+  const resolution = inputs?.mode ?? vars?.meta?.billing?.resolution
+  const seconds = inputs?.duration_sec ?? vars?.meta?.billing?.duration_sec
+  // Marked sent: that creation still reads them, so removing one must not delete it from R2.
+  const sent = { isSent: true }
+
+  return {
+    mode: 'animate',
+    brief,
+    locked,
+    ratioIndex,
+    isLandscape,
+    animateUploads: [
+      ...(inputs?.image_urls ?? []).map((url) => ({ mediaType: 'image' as const, url, ...sent })),
+      ...(inputs?.videos ?? []).map((video) => ({ mediaType: 'video' as const, ...video, ...sent })),
+      ...(inputs?.audios ?? []).map((audio) => ({ mediaType: 'audio' as const, ...audio, ...sent })),
+    ],
+    resolutionIndex: Math.max(0, ANIMATE_RESOLUTIONS.indexOf(resolution as (typeof ANIMATE_RESOLUTIONS)[number])),
+    durationSeconds: seconds === undefined ? undefined : clampAnimateDuration(seconds),
+    isSoundOn: inputs?.generate_audio,
+  }
 }
 
 /**

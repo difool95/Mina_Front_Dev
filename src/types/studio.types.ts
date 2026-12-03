@@ -190,7 +190,13 @@ export interface StudioSession {
   uploads: StudioUpload[]
   //////////////////////Animate (Mode)//////////////////////////////
   animateUploads: AnimateUpload[]
+  /** Animate's pills: an index of ANIMATE_RESOLUTIONS, the length picked in seconds, and the sound switch. */
+  resolutionIndex: number
+  durationSeconds: number
+  isSoundOn: boolean
   //////////////////////Animate (Mode)//////////////////////////////
+  /** The mode the studio is on, so a Re-create can open the one its creation was made in. */
+  mode: StudioMode
   lane: StillLane
   ratioIndex: number
   isLandscape: boolean

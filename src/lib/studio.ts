@@ -415,7 +415,11 @@ export function studioSetup({
   | 'isBrandMemoryGuessQuiet'
   //////////////////////Animate (Mode)//////////////////////////////
   | 'animateUploads'
+  | 'resolutionIndex'
+  | 'durationSeconds'
+  | 'isSoundOn'
   //////////////////////Animate (Mode)//////////////////////////////
+  | 'mode'
 > {
   const flipped = aspectRatio.split(':').reverse().join(':')
   const ratioIndex = Math.max(

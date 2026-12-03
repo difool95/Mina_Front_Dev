@@ -1,3 +1,5 @@
+import type { AnimateUpload } from './studio.types'
+
 /** The aspect ratios a creation can be rendered at, keyed off `mg_platform`. */
 export type Ratio = '2:3' | '1:1' | '9:16' | '3:4'
 
@@ -28,9 +30,16 @@ export interface GenerationVars {
     resolution?: string
     mode?: string
     aspect_ratio?: string
+    /** An Animate's own, as it was asked for: the sound pill, the length, and the upload row by kind. */
+    generate_audio?: boolean
+    duration_sec?: number
+    image_urls?: string[]
+    videos?: Pick<AnimateUpload, 'url' | 'seconds' | 'width' | 'height'>[]
+    audios?: Pick<AnimateUpload, 'url' | 'seconds'>[]
   }
   meta?: {
-    billing?: { matchas?: number }
+    /** An Animate's also hold the resolution and length it was charged for, the only settings older ones kept. */
+    billing?: { matchas?: number; resolution?: string; duration_sec?: number }
     /** MMA step 1's reading of every picture sent, in the order they were added. */
     create_asset_plan?: {
       items?: {
