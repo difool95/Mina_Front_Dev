@@ -20,9 +20,10 @@ import {
   VIDEO_TOOL_BARS,
   cropBox,
   studioRatio,
+  videoEraseMatchas,
 } from '@/lib/studio'
 import { useAuth } from '@/providers/AuthProvider'
-import type { AnimateUpload, AspectRatio, CropRequest, EditTool, FpsRequest, GifRequest, PickedRatio, ResolutionRequest, StudioMode, StudioUpload, VideoToolBar } from '@/types'
+import type { AnimateUpload, AspectRatio, CropRequest, EditTool, FpsRequest, GifRequest, PickedRatio, ResolutionRequest, StudioMode, StudioUpload, VideoEraseRequest, VideoToolBar } from '@/types'
 
 import { Carousel } from '../Carousel'
 import { RightStudioEditBar } from './RightStudioEditBar'
@@ -52,6 +53,7 @@ export function RightStudioPanel({
   onFps,
   onRemove,
   onNotMinaVideo,
+  onVideoErase,
 }: {
   mode: StudioMode
   uploads: StudioUpload[]
@@ -91,6 +93,8 @@ export function RightStudioPanel({
   onRemove: (url: string) => void
   /** Erase or Tweak asked of a video Mina did not make: she says she can't. */
   onNotMinaVideo: () => void
+  /** Erase on one of Mina's videos, at `matchas`; false when it did not start (busy, or not enough matcha). */
+  onVideoErase: (request: VideoEraseRequest, matchas: number) => boolean
 }) {
   //This line creates a new array of shown uploads and generations based on the current mode. If the mode is 'create', it filters out any uploads that are still uploading
   // and maps the remaining uploads to their URLs, placing them after the generations array. If the mode is not 'create', it returns an empty array.
@@ -297,10 +301,13 @@ export function RightStudioPanel({
               onStartEditTool={(tool, brief, isAll) =>
                 Boolean(currentUrl) && onFingertips(tool, currentUrl!, brief, isAll ? shown : undefined, expandRatio, eraseMask ?? undefined)
               }
-              // Only Mina's videos for now: on another, Mina says why. Nothing is sent yet.
-              onStartVideoEdit={() => {
-                if (!isMinaVideo) onNotMinaVideo()
-                return false
+              // Only Mina's videos: on another, Mina says why. Tweak on a video sends nothing yet.
+              onStartVideoEdit={(tool, brief) => {
+                if (!isMinaVideo) {
+                  onNotMinaVideo()
+                  return false
+                }
+                return tool === 'Erase' && onVideoErase({ videoUrl: currentUrl!, brief }, video ? videoEraseMatchas(video) : 0)
               }}
               onStartGif={(width) => currentUrl && onGif(currentUrl, width)}
               gifWidth={gifRun?.width}

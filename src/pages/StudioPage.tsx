@@ -9,14 +9,14 @@ import { RightStudioPanel } from '@/components/studio/RightStudioPanel'
 import { RoleTagCard } from '@/components/RoleTagCard'
 import { useAccountSetup } from '@/hooks/useAccounts'
 import { useCustomerCredits } from '@/hooks/useCustomerCredits'
-import { useFingertipsStatuses, useStartCrop, useStartFingertips, useStartFps, useStartGif, useStartResolution } from '@/hooks/useFingertips'
+import { useFingertipsStatuses, useStartCrop, useStartFingertips, useStartFps, useStartGif, useStartResolution, useStartVideoErase } from '@/hooks/useFingertips'
 import { useDownloadMedia, useGenerationStatus, useStartAnimateGeneration, useStartStillGeneration } from '@/hooks/useGenerations'
 import { MINA_LOGO_URL } from '@/lib/constants'
 import { hasEnded, minaLine } from '@/lib/minaBrief'
 import { studioSession } from '@/lib/sessionStorage/studioSession'
 import { FINGERTIPS_MATCHAS, GIF_FILENAME, NEED_MATCHA_LINE, NOT_MINA_VIDEO_LINE, STILL_LANES, STUDIO_RATIOS, studioRatio, withScene } from '@/lib/studio'
 import { useAuth } from '@/providers/AuthProvider'
-import type { AspectRatio, CropRequest, EditTool, FpsRequest, GifRequest, GenerationProgress, PickedBrandMemoryPictures, MinaBlockHandle, MmaStatus, ResolutionRequest, StudioMode, StudioUpload } from '@/types'
+import type { AspectRatio, CropRequest, EditTool, FpsRequest, GifRequest, GenerationProgress, PickedBrandMemoryPictures, MinaBlockHandle, MmaStatus, ResolutionRequest, StudioMode, StudioUpload, VideoEraseRequest } from '@/types'
 import type { AnimatePicked, AnimateUpload } from '@/types'
 
 import './StudioPage.css'
@@ -232,6 +232,21 @@ export function StudioPage() {
     startFps.mutate({ token: session.access_token, ...request })
   }
 
+  // Erase on one of Mina's videos: priced as an animation of its length (checked as Resolution's is), followed like
+  // an edit, the new video joining the carousel once made. Returns whether it started, so the bar only clears its note then.
+  const startVideoErase = useStartVideoErase(session?.user.id)
+  const videoEraseId = startVideoErase.data?.generationId
+  const videoEraseProgress = useGenerationStatus(videoEraseId, session?.user.id)
+  const makeVideoErase = (request: VideoEraseRequest, matchas: number) => {
+    if (!session || minaStatus) return false
+    if (hasCredits && (credits?.mg_credits ?? 0) < matchas) {
+      block.current?.sayWarning(NEED_MATCHA_LINE)
+      return false
+    }
+    startVideoErase.mutate({ token: session.access_token, ...request })
+    return true
+  }
+
   // ─── Shared by both (Edit tools + Create) ───
   //We get the generations from the studio session storage and set them to the state variable generations.
   const [generations, setGenerations] = useState<string[]>(() => studioSession.read().generations ?? [])
@@ -256,6 +271,9 @@ export function StudioPage() {
   } else if (fpsId) {
     // Edit FPS: Mina talks about the new video.
     running = fpsProgress
+  } else if (videoEraseId) {
+    // Erase on a video: Mina talks about the new video.
+    running = videoEraseProgress
   } else if (allIds.length) {
     // Vectorize All: Mina talks about one of its generations at a time.
     if (allWorking !== -1) {
@@ -303,6 +321,7 @@ export function StudioPage() {
     startCrop.reset()
     startResolution.reset()
     startFps.reset()
+    startVideoErase.reset()
   }
   ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   // Mina types in the brief from the click until the generation has ended and she has said so;
@@ -310,7 +329,7 @@ export function StudioPage() {
   // A Create or a Tweak was clicked (the request is on its way) or is running (it has an id to poll).
   const isCreating = startGeneration.isPending || Boolean(generationId)
   //All the variables are reset once the generation has ended and EndMina is called.
-  const isEditing = startEdit.isPending || Boolean(editId) || allIds.length > 0 || startGif.isPending || Boolean(gifId) || startCrop.isPending || Boolean(cropId) || startResolution.isPending || Boolean(resolutionId) || startFps.isPending || Boolean(fpsId)
+  const isEditing = startEdit.isPending || Boolean(editId) || allIds.length > 0 || startGif.isPending || Boolean(gifId) || startCrop.isPending || Boolean(cropId) || startResolution.isPending || Boolean(resolutionId) || startFps.isPending || Boolean(fpsId) || startVideoErase.isPending || Boolean(videoEraseId)
 
   let minaStatus: MmaStatus | undefined
   if (isCreating || isEditing) {
@@ -415,7 +434,7 @@ export function StudioPage() {
         // The GIF being made (its video and width), from the click until Mina has said it is done.
         gifRun={startGif.isPending || gifId ? startGif.variables : undefined}
         onCrop={makeCrop}
-        // The video being cropped, resized or given a new frame rate, from the click until Mina has said it is done.
+        // The video being cropped, resized, given a new frame rate or erased from, from the click until Mina has said it is done.
         editingVideoUrl={
           startCrop.isPending || cropId
             ? startCrop.variables?.videoUrl
@@ -423,10 +442,13 @@ export function StudioPage() {
               ? startResolution.variables?.videoUrl
               : startFps.isPending || fpsId
                 ? startFps.variables?.videoUrl
-                : undefined
+                : startVideoErase.isPending || videoEraseId
+                  ? startVideoErase.variables?.videoUrl
+                  : undefined
         }
         onResolution={makeResolution}
         onFps={makeFps}
+        onVideoErase={makeVideoErase}
         //we delete the upload from the uploads state and also remove it from the generations state. This ensures that the deleted upload is no longer displayed in the right studio panel
         //and is not available for use in the generation process.
         onNotMinaVideo={() => block.current?.sayWarning(NOT_MINA_VIDEO_LINE)}

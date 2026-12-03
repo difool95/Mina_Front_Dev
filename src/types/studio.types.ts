@@ -26,6 +26,12 @@ export interface ErasePoint {
 //** The kind of upload, which determines which library it can be picked from. */
 export type UploadKind = 'scene' | 'logo' | 'product'
 
+/** What Erase on a video is sent (`POST /api/fingertips/video-erase`): one of Mina's videos, and what to erase from it. */
+export interface VideoEraseRequest {
+  videoUrl: string
+  brief: string
+}
+
 /** What Edit FPS is sent (`POST /api/fingertips/fps`): the video on show, and the frame rate it is made into. */
 export interface FpsRequest {
   videoUrl: string

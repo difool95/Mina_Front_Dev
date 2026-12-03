@@ -287,6 +287,10 @@ export function animateCost(lane: AnimateLane, resolution: (typeof ANIMATE_RESOL
   return seconds * perSecond * (1 - (discounts[seconds] ?? 0))
 }
 
+/** Erase on a video, as the API prices it: an animation of its length at its resolution (1080p over 720 px on its short side). */
+export const videoEraseMatchas = (video: { seconds: number; width: number; height: number }) =>
+  animateCost('director', Math.min(video.width, video.height) > 720 ? '1080p' : '720p', Math.ceil(video.seconds))
+
 /** How many files of each media type Animate's upload row holds. */
 export const ANIMATE_UPLOAD_LIMITS: Record<AnimateMediaType, number> = { image: 30, video: 10, audio: 10 }
 

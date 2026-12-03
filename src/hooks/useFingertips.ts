@@ -4,9 +4,9 @@ import { useEffect } from 'react'
 import { videoMeta } from '@/lib/media'
 import { GENERATION_POLL_MS, hasEnded } from '@/lib/minaBrief'
 import { queryKeys } from '@/lib/queryKeys'
-import { startCrop, startFingertips, startFps, startGif, startResolution } from '@/services/fingertips.service'
+import { startCrop, startFingertips, startFps, startGif, startResolution, startVideoErase } from '@/services/fingertips.service'
 import { getGenerationStatus } from '@/services/generations.service'
-import type { CropRequest, EditTool, FingertipsRequest, FpsRequest, GifRequest, MmaStatus, ResolutionRequest } from '@/types'
+import type { CropRequest, EditTool, FingertipsRequest, FpsRequest, GifRequest, MmaStatus, ResolutionRequest, VideoEraseRequest } from '@/types'
 
 /**
  * Starts an edit tool on a picture. The balance is fetched again once the API
@@ -52,6 +52,16 @@ export function useStartFps(userId: string | undefined) {
 
   return useMutation({
     mutationFn: ({ token, ...body }: FpsRequest & { token: string }) => startFps(token, body),
+    onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.customer(userId ?? '') }),
+  })
+}
+
+/** Starts Erase on one of Mina's videos; `useGenerationStatus` follows it from there. The balance is fetched again, the erase being charged. */
+export function useStartVideoErase(userId: string | undefined) {
+  const client = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ token, ...body }: VideoEraseRequest & { token: string }) => startVideoErase(token, body),
     onSuccess: () => void client.invalidateQueries({ queryKey: queryKeys.customer(userId ?? '') }),
   })
 }
