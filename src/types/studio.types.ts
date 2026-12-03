@@ -264,10 +264,23 @@ export interface StudioSetup {
 }
 
 /** What `POST /api/prompt-files/import` reads out of a `.mina` file. Same as the API's `PromptFileInputs`. */
-export interface PromptFileInputs extends StudioSetup {
+export interface PromptFileInputs extends StudioSetup, AnimateRow {
+  /** Files made before it was written are Create's. */
+  mode?: StudioMode
   lane: StillLane
   platform: MmaPlatform
   aspectRatio: AspectRatio
+  /** An Animate's pills, each missing when its creation did not keep it. */
+  resolution?: string
+  durationSeconds?: number
+  isSoundOn?: boolean
+}
+
+/** An Animate's upload row as a creation keeps it: by kind, the pictures in their order. */
+export interface AnimateRow {
+  images?: string[]
+  videos?: Pick<AnimateUpload, 'url' | 'seconds' | 'width' | 'height'>[]
+  audios?: Pick<AnimateUpload, 'url' | 'seconds'>[]
 }
 
 /** Where the output is meant to go, read off the ratio picked in the studio. Same as the API's. */

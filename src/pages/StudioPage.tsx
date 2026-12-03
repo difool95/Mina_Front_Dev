@@ -393,6 +393,7 @@ export function StudioPage() {
           <MinaBlock
             ref={block}
             mode={mode}
+            onMode={setMode}
             credits={hasCredits ? (credits?.mg_credits ?? 0) : undefined}
             onNeedMatcha={() => setMatchaPanel('buy')}
             onCreate={create}

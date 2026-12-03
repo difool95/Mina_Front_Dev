@@ -1,5 +1,5 @@
 import { isVideoUrl } from '@/lib/media'
-import { ANIMATE_RESOLUTIONS, clampAnimateDuration, studioSetup } from '@/lib/studio'
+import { animateResolutionIndex, animateRowUploads, clampAnimateDuration, studioSetup } from '@/lib/studio'
 import type { StudioSession, StudioSetup } from '@/types'
 import type {
   FingertipsMmaVars,
@@ -159,10 +159,7 @@ export function recreateOf(generation: MegaGeneration): Partial<StudioSession> {
   })
   if (!isVideo) return { mode: 'create', brief, locked, ratioIndex, isLandscape, uploads, lane }
 
-  const resolution = inputs?.mode ?? vars?.meta?.billing?.resolution
   const seconds = inputs?.duration_sec ?? vars?.meta?.billing?.duration_sec
-  // Marked sent: that creation still reads them, so removing one must not delete it from R2.
-  const sent = { isSent: true }
 
   return {
     mode: 'animate',
@@ -170,12 +167,8 @@ export function recreateOf(generation: MegaGeneration): Partial<StudioSession> {
     locked,
     ratioIndex,
     isLandscape,
-    animateUploads: [
-      ...(inputs?.image_urls ?? []).map((url) => ({ mediaType: 'image' as const, url, ...sent })),
-      ...(inputs?.videos ?? []).map((video) => ({ mediaType: 'video' as const, ...video, ...sent })),
-      ...(inputs?.audios ?? []).map((audio) => ({ mediaType: 'audio' as const, ...audio, ...sent })),
-    ],
-    resolutionIndex: Math.max(0, ANIMATE_RESOLUTIONS.indexOf(resolution as (typeof ANIMATE_RESOLUTIONS)[number])),
+    animateUploads: animateRowUploads({ images: inputs?.image_urls, videos: inputs?.videos, audios: inputs?.audios }),
+    resolutionIndex: animateResolutionIndex(inputs?.mode ?? vars?.meta?.billing?.resolution),
     durationSeconds: seconds === undefined ? undefined : clampAnimateDuration(seconds),
     isSoundOn: inputs?.generate_audio,
   }

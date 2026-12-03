@@ -1,6 +1,7 @@
 import type {
   AnimateLane,
   AnimateMediaType,
+  AnimateRow,
   AnimateUpload,
   AspectRatio,
   ContentLibraryRecreate,
@@ -397,6 +398,22 @@ export function withFrame(
     : { mediaType: 'image', url, isSent: true }
   return [entry, ...uploads.filter((other) => other.url !== url)]
 }
+
+/**
+ * A creation's Animate row back as the studio's: pictures (in order, so the start frame stays first), then
+ * videos, then sounds. Marked sent, since that creation still reads them: removing one must not delete it from R2.
+ */
+export function animateRowUploads({ images = [], videos = [], audios = [] }: AnimateRow): AnimateUpload[] {
+  return [
+    ...images.map((url) => ({ mediaType: 'image' as const, url, isSent: true })),
+    ...videos.map((video) => ({ mediaType: 'video' as const, ...video, isSent: true })),
+    ...audios.map((audio) => ({ mediaType: 'audio' as const, ...audio, isSent: true })),
+  ]
+}
+
+/** An Animate's resolution as the pill's index, the first when it is not one the pill has. */
+export const animateResolutionIndex = (resolution?: string) =>
+  Math.max(0, ANIMATE_RESOLUTIONS.indexOf(resolution as (typeof ANIMATE_RESOLUTIONS)[number]))
 
 /**
  * What Copycat it writes in the brief. Its last character is an em space: invisible in the textarea and one

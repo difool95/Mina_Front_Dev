@@ -15,6 +15,9 @@ import {
   ANIMATE_RESOLUTIONS,
   ANIMATE_UPLOAD_ACCEPT,
   ADD_FRAME_LABEL,
+  animateResolutionIndex,
+  animateRowUploads,
+  clampAnimateDuration,
   mediaDuration,
   ratioPillFor,
   nextAnimateDuration,
@@ -69,8 +72,8 @@ import type {
   MinaFlow,
   MinaNote,
   MmaStatus,
+  PromptFileInputs,
   StudioMode,
-  StudioSetup,
   StudioUpload,
   UploadKind,
 } from '@/types'
@@ -100,6 +103,7 @@ import './MinaBlock.css'
  */
 export function MinaBlock({
   mode,
+  onMode,
   credits,
   onNeedMatcha,
   onCreate,
@@ -114,6 +118,8 @@ export function MinaBlock({
   ref,
 }: {
   mode: StudioMode
+  /** Switches the mode: a dropped `.mina` file opens the one its creation was made in. */
+  onMode: (mode: StudioMode) => void
   credits: number | undefined
   onNeedMatcha: () => void
   /** Create mode's call to action, with the uploads and brand memory pictures that fit. */
@@ -418,27 +424,38 @@ export function MinaBlock({
   }
   /**
    * A dropped `.mina` file: the API unseals it, then its setup replaces the
-   * studio's, the current pictures leaving as a removal would take them. Mina
-   * says how it went over the brief, in green either way.
+   * studio's in the mode its creation was made in, that mode's current files
+   * leaving as a removal would take them. Mina says how it went over the
+   * brief, in green either way.
    */
   const openPromptFile = async (file: File) => {
     if (!session) return
     setMinaNote(null)
 
-    let setup: StudioSetup
+    let setup: PromptFileInputs
     try {
       setup = await importPromptFile.mutateAsync({ token: session.access_token, file })
     } catch {
       setMinaNote({ line: PROMPT_FILE_LINES.unreadable, tone: 'info' })
       return
     }
-    // When we import a correct mina prompt file we start removing any old url uploaded by the user
-    for (const entry of latestUploads.current) remove(entry.url)
 
     // Each piece saves itself to the session, as it does when the user changes it.
     const next = studioSetup(setup)
-    onUploads(next.uploads)
-    setLaneIndex(STILL_LANES.findIndex((entry) => entry.lane === next.lane))
+    if (setup.mode === 'animate') {
+      for (const entry of latestAnimateUploads.current) deleteUnsent(entry)
+      onAnimateUploads(animateRowUploads(setup))
+      setResolutionIndex(animateResolutionIndex(setup.resolution))
+      if (setup.durationSeconds !== undefined) setDuration(clampAnimateDuration(setup.durationSeconds))
+      if (setup.isSoundOn !== undefined) setIsSoundOn(setup.isSoundOn)
+      onMode('animate')
+    } else {
+      // When we import a correct mina prompt file we start removing any old url uploaded by the user
+      for (const entry of latestUploads.current) remove(entry.url)
+      onUploads(next.uploads)
+      setLaneIndex(STILL_LANES.findIndex((entry) => entry.lane === next.lane))
+      onMode('create')
+    }
     setRatioIndex(next.ratioIndex)
     setIsLandscape(next.isLandscape)
     userBrief.current?.setupBrief(next.locked, next.brief)
@@ -616,8 +633,8 @@ export function MinaBlock({
       const promptFile = [...(event.dataTransfer?.files ?? [])].find((file) =>
         file.name.toLowerCase().endsWith(PROMPT_FILE_EXTENSION),
       )
-      // .mina prompt file drag drop upload: a Create setup, so Create mode only.
-      if (promptFile && mode === 'create') return void latestOpenPromptFile.current(promptFile)
+      // .mina prompt file drag drop upload, in either mode: the file switches to the one its creation was made in.
+      if (promptFile) return void latestOpenPromptFile.current(promptFile)
       // Pictures drag drop upload
       take(event.dataTransfer?.files)
     }

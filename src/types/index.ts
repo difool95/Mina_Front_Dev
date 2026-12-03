@@ -17,6 +17,7 @@ export type {
   //////////////////////Animate (Mode)//////////////////////////////
   AnimatePicked,
   AnimateRequest,
+  AnimateRow,
   AnimateUpload,
   AnimateLane,
   AnimateMediaType,
