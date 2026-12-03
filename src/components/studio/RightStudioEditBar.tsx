@@ -18,7 +18,7 @@ import {
   resolutionMatchas,
   studioRatio,
   videoFps,
-  videoEraseMatchas,
+  videoEditMatchas,
   videoResolution,
 } from '@/lib/studio'
 import { useLongPress } from '@/hooks/useLongPress'
@@ -291,8 +291,8 @@ export function RightStudioEditBar({
         type="button"
         //The CTA button is disabled only when Mina is busy or when the user is in the prompt mode and the prompt is too short (less than 3 characters)
         disabled={isBusy || (isTyped && prompt.trim().length <= EDIT_PROMPT_MIN_LENGTH)}
-        // Erase on a video shows its price on hover, as Edit FPS's CTAs do.
-        data-tooltip={isVideo && editing === 'Erase' && video ? `${videoEraseMatchas(video)} Matcha` : undefined}
+        // Erase and Tweak on a video show their price on hover, as Edit FPS's CTAs do.
+        data-tooltip={isVideo && isTyped && video ? `${videoEditMatchas(video)} Matcha` : undefined}
         // The CTA button: Vectorize, Remove Subject, Remove Background, Expand, Erase, or Edit Prompt; on a video, Erase or Tweak.
         onClick={() =>
           (isVideo ? onStartVideoEdit(editing as 'Erase' | 'Prompt', prompt.trim()) : onStartEditTool(editing, prompt.trim())) && setPrompt('')

@@ -26,8 +26,12 @@ export interface ErasePoint {
 //** The kind of upload, which determines which library it can be picked from. */
 export type UploadKind = 'scene' | 'logo' | 'product'
 
-/** What Erase on a video is sent (`POST /api/fingertips/video-erase`): one of Mina's videos, and what to erase from it. */
-export interface VideoEraseRequest {
+/**
+ * Erase or Tweak (`Prompt`) on one of Mina's videos, and the user's note: `tool` picks the route
+ * (`POST /api/fingertips/video-erase` or `video-tweak`) and is not sent.
+ */
+export interface VideoEditRequest {
+  tool: 'Erase' | 'Prompt'
   videoUrl: string
   brief: string
 }

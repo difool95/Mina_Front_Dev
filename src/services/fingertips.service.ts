@@ -1,5 +1,5 @@
 import { FINGERTIPS_PATHS } from '@/lib/studio'
-import type { CropRequest, EditTool, FingertipsRequest, FpsRequest, GifRequest, ResolutionRequest, StillGenerationResult, VideoEraseRequest } from '@/types'
+import type { CropRequest, EditTool, FingertipsRequest, FpsRequest, GifRequest, ResolutionRequest, StillGenerationResult, VideoEditRequest } from '@/types'
 
 import { apiPost } from './api.client'
 
@@ -30,9 +30,9 @@ export function startFps(token: string, body: FpsRequest) {
   return apiPost<StillGenerationResult>('/api/fingertips/fps', token, body)
 }
 
-/** Starts Erase on one of Mina's videos: charged as an Animate of its length (priced by the API from the video). */
-export function startVideoErase(token: string, body: VideoEraseRequest) {
-  return apiPost<StillGenerationResult>('/api/fingertips/video-erase', token, body)
+/** Starts Erase or Tweak on one of Mina's videos: charged as an Animate of its length (priced by the API from the video). */
+export function startVideoEdit(token: string, { tool, ...body }: VideoEditRequest) {
+  return apiPost<StillGenerationResult>(`/api/fingertips/${tool === 'Erase' ? 'video-erase' : 'video-tweak'}`, token, body)
 }
 
 /** Starts Edit GIF on a video: free, so nothing is charged; the studio follows the generation as it does an edit's. */

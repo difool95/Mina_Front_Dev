@@ -28,7 +28,7 @@ export type {
   GifRequest,
   ResolutionRequest,
   FpsRequest,
-  VideoEraseRequest,
+  VideoEditRequest,
   CropRequest,
   VideoEditTool,
   VideoToolBar,
