@@ -9,18 +9,19 @@ import {
 } from '@/hooks/useGenerations'
 import { useExportPromptFile } from '@/hooks/usePromptFiles'
 import { formatDateTime } from '@/lib/format'
-import { detailsOf, promptOf, recreateOf, uploadsOf, viewerLinkFor } from '@/lib/generations'
+import { detailsOf, isAnimate, promptOf, recreateOf, uploadsOf, viewerLinkFor } from '@/lib/generations'
 import { cfImage, imageWidthFor } from '@/lib/media'
 import { studioSession } from '@/lib/sessionStorage/studioSession'
-import { PROMPT_FILE_EXTENSION, PROMPT_FILE_NAME, withScene } from '@/lib/studio'
+import { PROMPT_FILE_EXTENSION, PROMPT_FILE_NAME, withFrame, withScene } from '@/lib/studio'
 import { useAuth } from '@/providers/AuthProvider'
 import type { StudioSession, UploadKind } from '@/types'
 import type { MegaGeneration } from '@/types/generation.types'
 
 import { Row, Rule, Table } from './builder/Table'
 
-/** The studio actions the panel offers. Animate is not wired yet. */
+/** The studio actions the panel offers, on a still and on an Animate. Copycat it does nothing yet. */
 const ACTIONS = ['Set scene', 'Animate', 'Re-create']
+const VIDEO_ACTIONS = ['Re-create', 'Copycat it']
 
 /** How long the share button says so after putting the link on the clipboard. */
 const COPIED_MS = 1500
@@ -63,6 +64,7 @@ export function CreationOtherPanel({ generation, isOpen, onToggle }: CreationOth
   const generationId = generation.mg_generation_id ?? ''
   const isLiked = liked?.has(generationId) ?? false
   const details = detailsOf(generation)
+  const isVideo = isAnimate(generation)
 
   // The studio reads its settings from the studio session when it mounts.
   const navigate = useNavigate()
@@ -74,6 +76,12 @@ export function CreationOtherPanel({ generation, isOpen, onToggle }: CreationOth
     // We get the generation url and put it as scene while saving it in studio Session
     'Set scene': () =>
       openStudio({ uploads: withScene(studioSession.read().uploads ?? [], generation.mg_output_url ?? '') }),
+    // The picture goes to Animate's Frame & Elements pill, first, as the start frame.
+    Animate: () =>
+      openStudio({
+        mode: 'animate',
+        animateUploads: withFrame(studioSession.read().animateUploads ?? [], generation.mg_output_url ?? ''),
+      }),
     // The brief, uploads, ratio and pills this creation was made with replace the studio's own, in its mode.
     'Re-create': () => openStudio(recreateOf(generation)),
   }
@@ -87,16 +95,23 @@ export function CreationOtherPanel({ generation, isOpen, onToggle }: CreationOth
     urls: uploads.filter((entry) => entry.kind === kind).map((entry) => entry.url),
   })
   //This variables has all the url's in each category (scene,Logo, product)
-  const pictureRows = [
-    [picturesOf('Scene', 'scene'), picturesOf('Logo & Designs', 'logo')],
-    [picturesOf('Product and Elements', 'product')],
-  ]
+  // An Animate's pictures are one row, in the order they were sent.
+  const pictureRows = (
+    isVideo
+      ? [[{ label: 'Frames & uploads', urls: generation.mg_mma_vars?.inputs?.image_urls ?? [] }]]
+      : [
+          [picturesOf('Scene', 'scene'), picturesOf('Logo & Designs', 'logo')],
+          [picturesOf('Product and Elements', 'product')],
+        ]
+  )
     .map((cells) => cells.filter(({ urls }) => urls.length))
     .filter((cells) => cells.length)
 
   const rows = [
     ['Mode', details.mode],
     ['Resolution', details.resolution],
+    ['Sound', details.sound],
+    ['Duration', details.duration],
     ['Ratio', details.ratio],
     ['Matcha', `${details.matchas} Matcha`],
     ['Created', formatDateTime(generation.mg_created_at)],
@@ -129,7 +144,7 @@ export function CreationOtherPanel({ generation, isOpen, onToggle }: CreationOth
               carry to the next line whole rather than breaking their words. */}
           <Row>
             <span className="mina-other__label comment faint">Actions</span>
-            {ACTIONS.map((action) => (
+            {(isVideo ? VIDEO_ACTIONS : ACTIONS).map((action) => (
               <button
                 className="mina-other__action body-text-button button"
                 type="button"
@@ -137,6 +152,7 @@ export function CreationOtherPanel({ generation, isOpen, onToggle }: CreationOth
                 onClick={onAction[action]}
               >
                 {action}
+                {action === 'Copycat it' && <span className="mina-other__icon mina-other__icon--paw" />}
               </button>
             ))}
           </Row>

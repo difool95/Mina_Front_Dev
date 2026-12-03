@@ -382,6 +382,14 @@ export function withScene(uploads: StudioUpload[], url: string): StudioUpload[] 
   ]
 }
 
+/**
+ * Animate's `uploads` with the picture `url` first, as its start frame, the rest kept in order (one already
+ * there only moves). It is already on R2, so it is marked sent and never deleted on removal.
+ */
+export function withFrame(uploads: AnimateUpload[], url: string): AnimateUpload[] {
+  return [{ mediaType: 'image', url, isSent: true }, ...uploads.filter((entry) => entry.url !== url)]
+}
+
 /** A prompt file's extension: the profile downloads it, the studio takes it when dropped. */
 export const PROMPT_FILE_EXTENSION = '.mina'
 // Followed by "-" and the brief's first words, so the file says what it is for.

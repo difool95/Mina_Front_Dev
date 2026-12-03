@@ -290,6 +290,10 @@
   --icon: url('/assets/icons/copy-link.svg');
 }
 
+.mina-other__icon--paw {
+  --icon: url('/assets/icons/paw.svg');
+}
+
 @media (width < 768px) {
   /* Each creation scales in as it reaches the viewport, in either layout and
      every time it comes back — the class is toggled off on the way out. Held

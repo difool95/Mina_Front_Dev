@@ -68,6 +68,11 @@ export function isMotion(generation: MegaGeneration) {
   return generation.mg_mma_mode?.toLowerCase() === 'video' || isVideoUrl(generation.mg_output_url ?? '')
 }
 
+/** An Animate, not an edit whose result happens to be a video. */
+export function isAnimate(generation: MegaGeneration) {
+  return generation.mg_mma_mode?.toLowerCase() === 'video'
+}
+
 /** Made by one of the studio's edit tools (Tweak, Erase, Expand…) rather than a Create. */
 export function isFingertips(generation: MegaGeneration) {
   return generation.mg_mma_mode === 'fingertips'
@@ -108,11 +113,16 @@ export function detailsOf(generation: MegaGeneration) {
   const vars = generation.mg_mma_vars
   const inputs = vars?.inputs
   const still = vars?.mode === 'still'
+  const title = (text = '') => text.charAt(0).toUpperCase() + text.slice(1)
+  // An Animate's only: a still writes them as null, and older Animates kept just the length charged.
+  const seconds = inputs?.duration_sec ?? vars?.meta?.billing?.duration_sec
 
   return {
-    type: vars?.mode ?? '',
-    mode: (still ? inputs?.still_lane : inputs?.video_lane) ?? '',
-    resolution: (still ? inputs?.resolution : (inputs?.mode ?? vars?.meta?.billing?.resolution)) ?? '',
+    type: title(vars?.mode),
+    mode: title((still ? inputs?.still_lane : inputs?.video_lane) ?? ''),
+    resolution: ((still ? inputs?.resolution : (inputs?.mode ?? vars?.meta?.billing?.resolution)) ?? '').toUpperCase(),
+    sound: typeof inputs?.generate_audio === 'boolean' ? (inputs.generate_audio ? 'ON' : 'OFF') : '',
+    duration: seconds == null ? '' : `${seconds}s`,
     ratio: inputs?.aspect_ratio ?? '',
     // Creations made before billing was recorded all cost exactly one.
     matchas: vars?.meta?.billing?.matchas ?? 1,
@@ -140,14 +150,14 @@ export function uploadsOf(generation: MegaGeneration): StudioSetup['uploads'] {
 export function recreateOf(generation: MegaGeneration): Partial<StudioSession> {
   const vars = generation.mg_mma_vars
   const inputs = vars?.inputs
-  const isAnimate = generation.mg_mma_mode?.toLowerCase() === 'video'
+  const isVideo = isAnimate(generation)
   const { brief, locked, ratioIndex, isLandscape, uploads, lane } = studioSetup({
     brief: inputs?.brief ?? '',
     lane: inputs?.still_lane,
     aspectRatio: inputs?.aspect_ratio ?? ratioOf(generation),
-    uploads: isAnimate ? [] : uploadsOf(generation),
+    uploads: isVideo ? [] : uploadsOf(generation),
   })
-  if (!isAnimate) return { mode: 'create', brief, locked, ratioIndex, isLandscape, uploads, lane }
+  if (!isVideo) return { mode: 'create', brief, locked, ratioIndex, isLandscape, uploads, lane }
 
   const resolution = inputs?.mode ?? vars?.meta?.billing?.resolution
   const seconds = inputs?.duration_sec ?? vars?.meta?.billing?.duration_sec
