@@ -383,11 +383,19 @@ export function withScene(uploads: StudioUpload[], url: string): StudioUpload[] 
 }
 
 /**
- * Animate's `uploads` with the picture `url` first, as its start frame, the rest kept in order (one already
- * there only moves). It is already on R2, so it is marked sent and never deleted on removal.
+ * Animate's `uploads` with `url` first, the rest kept in order (one already there only moves): a picture as
+ * its start frame, or with `video` (its measured length and frame) a video. It is already on R2, so it is
+ * marked sent and never deleted on removal.
  */
-export function withFrame(uploads: AnimateUpload[], url: string): AnimateUpload[] {
-  return [{ mediaType: 'image', url, isSent: true }, ...uploads.filter((entry) => entry.url !== url)]
+export function withFrame(
+  uploads: AnimateUpload[],
+  url: string,
+  video?: { seconds: number; width: number; height: number },
+): AnimateUpload[] {
+  const entry: AnimateUpload = video
+    ? { mediaType: 'video', url, seconds: video.seconds, width: video.width, height: video.height, isSent: true }
+    : { mediaType: 'image', url, isSent: true }
+  return [entry, ...uploads.filter((other) => other.url !== url)]
 }
 
 /** A prompt file's extension: the profile downloads it, the studio takes it when dropped. */
