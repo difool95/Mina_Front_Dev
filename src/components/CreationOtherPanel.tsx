@@ -9,7 +9,7 @@ import {
 } from '@/hooks/useGenerations'
 import { useExportPromptFile } from '@/hooks/usePromptFiles'
 import { formatDateTime } from '@/lib/format'
-import { detailsOf, isAnimate, promptOf, recreateOf, uploadsOf, viewerLinkFor } from '@/lib/generations'
+import { detailsOf, isAnimate, isFingertips, promptOf, recreateOf, uploadsOf, viewerLinkFor } from '@/lib/generations'
 import { cfImage, imageWidthFor } from '@/lib/media'
 import { studioSession } from '@/lib/sessionStorage/studioSession'
 import { PROMPT_FILE_EXTENSION, PROMPT_FILE_NAME, withFrame, withScene } from '@/lib/studio'
@@ -65,6 +65,9 @@ export function CreationOtherPanel({ generation, isOpen, onToggle }: CreationOth
   const isLiked = liked?.has(generationId) ?? false
   const details = detailsOf(generation)
   const isVideo = isAnimate(generation)
+  // An edit tool's result keeps only its input picture: no setup to re-create nor to put in a prompt file.
+  const isEdit = isFingertips(generation)
+  const actions = (isVideo ? VIDEO_ACTIONS : ACTIONS).filter((action) => !isEdit || action !== 'Re-create')
 
   // The studio reads its settings from the studio session when it mounts.
   const navigate = useNavigate()
@@ -144,7 +147,7 @@ export function CreationOtherPanel({ generation, isOpen, onToggle }: CreationOth
               carry to the next line whole rather than breaking their words. */}
           <Row>
             <span className="mina-other__label comment faint">Actions</span>
-            {(isVideo ? VIDEO_ACTIONS : ACTIONS).map((action) => (
+            {actions.map((action) => (
               <button
                 className="mina-other__action body-text-button button"
                 type="button"
@@ -212,21 +215,23 @@ export function CreationOtherPanel({ generation, isOpen, onToggle }: CreationOth
 
           <Row>
             <span className="mina-other__label comment faint">Share</span>
-            <button
-              className="mina-other__action body-text-button button"
-              type="button"
-              onClick={() =>
-                session &&
-                exportPromptFile.mutate({
-                  token: session.access_token,
-                  generationId,
-                  filename: `${PROMPT_FILE_NAME}-${(generation.mg_mma_vars?.inputs?.brief ?? '').trim().split(/\s+/).slice(0, 10).join(' ')}${PROMPT_FILE_EXTENSION}`,
-                })
-              }
-            >
-              Prompt file
-              <span className="mina-other__icon mina-other__icon--download" />
-            </button>
+            {!isEdit && (
+              <button
+                className="mina-other__action body-text-button button"
+                type="button"
+                onClick={() =>
+                  session &&
+                  exportPromptFile.mutate({
+                    token: session.access_token,
+                    generationId,
+                    filename: `${PROMPT_FILE_NAME}-${(generation.mg_mma_vars?.inputs?.brief ?? '').trim().split(/\s+/).slice(0, 10).join(' ')}${PROMPT_FILE_EXTENSION}`,
+                  })
+                }
+              >
+                Prompt file
+                <span className="mina-other__icon mina-other__icon--download" />
+              </button>
+            )}
             <button
               className="mina-other__action body-text-button button"
               type="button"
