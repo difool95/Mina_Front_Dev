@@ -11,7 +11,7 @@ import {
   useLikeGeneration,
   useUnlikeGeneration,
 } from '@/hooks/useGenerations'
-import { filenameFromUrl, viewerLinkFor } from '@/lib/generations'
+import { filenameFromUrl, isMinaMade, viewerLinkFor } from '@/lib/generations'
 import { AUDIO_ICON_URL, cfImageCarousel, cfVideo, imageWidthFor, isVideoUrl, videoWidthFor } from '@/lib/media'
 import {
   EDITING_LABEL,
@@ -51,6 +51,7 @@ export function RightStudioPanel({
   onResolution,
   onFps,
   onRemove,
+  onNotMinaVideo,
 }: {
   mode: StudioMode
   uploads: StudioUpload[]
@@ -88,6 +89,8 @@ export function RightStudioPanel({
   onFps: (request: FpsRequest, matchas: number) => void
   /** The delete fingertip: takes the picture on show out of the studio. */
   onRemove: (url: string) => void
+  /** Erase or Tweak asked of a video Mina did not make: she says she can't. */
+  onNotMinaVideo: () => void
 }) {
   //This line creates a new array of shown uploads and generations based on the current mode. If the mode is 'create', it filters out any uploads that are still uploading
   // and maps the remaining uploads to their URLs, placing them after the generations array. If the mode is not 'create', it returns an empty array.
@@ -164,13 +167,16 @@ export function RightStudioPanel({
     setEditing('menu')
     setIsFitted(true)
   }
-  // A tool's bar acts on its own kind only (the carousel still pages under Prompt and GIF): paging onto
-  // the other kind goes back to the menu, a picture tool's never reaching a video, nor GIF's a picture.
+  // A tool's bar acts on its own kind only (the carousel still pages under Prompt, GIF and a video's Erase): paging
+  // onto the other kind goes back to the menu, a picture tool's never reaching a video, nor GIF's a picture. Prompt
+  // is on both, so it stays. A picture's Erase never pages: it hides the carousel.
   useEffect(() => {
     setEditing((was) =>
-      !was || was === 'menu' || VIDEO_TOOL_BARS.includes(was as VideoToolBar) === isVideo ? was : 'menu',
+      !was || was === 'menu' || was === 'Prompt' || VIDEO_TOOL_BARS.includes(was as VideoToolBar) === isVideo ? was : 'menu',
     )
   }, [isVideo])
+  // Erase and Tweak on a video go to Seedance, which takes only the videos Mina made (an Animate, or an edit of one).
+  const isMinaVideo = Boolean(currentUrl && allGenerations && isMinaMade(currentUrl, allGenerations))
   // Expand's ratio, picked in its bar, and the ratio it is sent with: on its side once held to landscape.
   const [expand, setExpand] = useState<PickedRatio>({ ratioIndex: 0, isLandscape: false })
   const expandRatio = studioRatio(expand.ratioIndex, expand.isLandscape)
@@ -219,7 +225,7 @@ export function RightStudioPanel({
                   {box && <div className="mina-studio__crop" style={{ width: `${box.width * 100}%`, height: `${box.height * 100}%` }} />}
                 </div>
               </div>
-            ) : editing === 'Erase' && currentUrl ? (
+            ) : editing === 'Erase' && currentUrl && !isVideo ? (
               // Its areas belong to one picture: they start over on another.
               <RightStudioErase
                 key={currentUrl}
@@ -273,7 +279,7 @@ export function RightStudioPanel({
                 }}
               />
             )}
-            {editing === 'Erase' && <p className="mina-studio__hint comment">{ERASE_HINT}</p>}
+            {editing === 'Erase' && !isVideo && <p className="mina-studio__hint comment">{ERASE_HINT}</p>}
             {/* Over the video being edited only, until the edit is done. */}
             {currentUrl && (gifRun?.videoUrl === currentUrl || editingVideoUrl === currentUrl) && (
               <p className="mina-studio__editing comment">{EDITING_LABEL}</p>
@@ -291,6 +297,11 @@ export function RightStudioPanel({
               onStartEditTool={(tool, brief, isAll) =>
                 Boolean(currentUrl) && onFingertips(tool, currentUrl!, brief, isAll ? shown : undefined, expandRatio, eraseMask ?? undefined)
               }
+              // Only Mina's videos for now: on another, Mina says why. Nothing is sent yet.
+              onStartVideoEdit={() => {
+                if (!isMinaVideo) onNotMinaVideo()
+                return false
+              }}
               onStartGif={(width) => currentUrl && onGif(currentUrl, width)}
               gifWidth={gifRun?.width}
               crop={crop}

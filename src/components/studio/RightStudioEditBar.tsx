@@ -12,8 +12,8 @@ import {
   STUDIO_RATIOS,
   VIDEO_EDIT_TOOL_GROUPS,
   VIDEO_FPS,
+  VIDEO_ERASE_PLACEHOLDER,
   VIDEO_RESOLUTIONS,
-  VIDEO_TOOL_BARS,
   fpsMatchas,
   resolutionMatchas,
   studioRatio,
@@ -35,6 +35,7 @@ export function RightStudioEditBar({
   isVideo,
   isBusy,
   onStartEditTool,
+  onStartVideoEdit,
   onStartGif,
   gifWidth,
   crop,
@@ -56,7 +57,7 @@ export function RightStudioEditBar({
   editing: EditTool | VideoToolBar | 'menu'
   /** null goes back to the panel's normal bar. */
   onEditingChange: (next: EditTool | VideoToolBar | 'menu' | null) => void
-  /** A video on show: the menu lists the video tools (Erase, Prompt, FPS, Resolution, Crop, GIF); GIF, Crop, Resolution and FPS have a bar so far. */
+  /** A video on show: the menu lists the video tools (Erase, Prompt, FPS, Resolution, Crop, GIF), each with its bar. */
   isVideo: boolean
   /** Held by the panel, which draws Crop's frame over the video. */
   crop: PickedRatio
@@ -71,6 +72,8 @@ export function RightStudioEditBar({
   isBusy: boolean
   /** Starts the tool on the picture on show, or on every picture (`isAll`); false when it did not start. */
   onStartEditTool: (tool: EditTool, brief?: string, isAll?: boolean) => boolean
+  /** Erase or Tweak on the video on show, with the user's note; false when it did not start. */
+  onStartVideoEdit: (tool: 'Erase' | 'Prompt', brief: string) => boolean
   /** The pictures in the panel, shown on the "all" buttons. */
   pictureCount: number
   /** Held by the panel, which draws Expand's frame in it. */
@@ -140,14 +143,7 @@ export function RightStudioEditBar({
                 type="button"
                 key={tool}
                 //this line changes the editting mode to the tool that was clicked on (it changes the editing state to the tool that was clicked on)
-                // Of the video tools, only GIF, Crop, Resolution and FPS have a bar of their own yet.
-                onClick={
-                  !isVideo
-                    ? () => onEditingChange(tool as EditTool)
-                    : VIDEO_TOOL_BARS.includes(tool as VideoToolBar)
-                      ? () => onEditingChange(tool as VideoToolBar)
-                      : undefined
-                }
+                onClick={() => onEditingChange(tool)}
               >
                 {/* Resolution and FPS show the video's own (720p, 1080p or 4K; 24fps...) once read. */}
                 {tool === 'Resolution' && video ? videoResolution(video).label : tool === 'FPS' && video?.fps ? `${videoFps(video.fps).fps}fps` : tool}
@@ -259,16 +255,18 @@ export function RightStudioEditBar({
   }
 
   const { all, cta } = EDIT_TOOL_BARS[editing]
+  // Erase on a video is typed, as Prompt is, rather than drawn on the picture.
+  const isTyped = editing === 'Prompt' || (isVideo && editing === 'Erase')
 
   return (
     <div className="mina-studio__actions mina-studio__actions--edit">
       {back}
       <div className={`mina-studio__tool${editing === 'Expand' ? ' mina-studio__tool--centered' : ''}`}>
-        {editing === 'Prompt' && (
+        {isTyped && (
           <input
             className="mina-studio__tweak body-text-button placeholder-faint"
             value={prompt}
-            placeholder={EDIT_PROMPT_PLACEHOLDER}
+            placeholder={editing === 'Erase' ? VIDEO_ERASE_PLACEHOLDER : EDIT_PROMPT_PLACEHOLDER}
             onChange={(event) => setPrompt(event.target.value)}
             autoFocus
           />
@@ -291,9 +289,11 @@ export function RightStudioEditBar({
         className="mina-studio__action body-text-button button underline"
         type="button"
         //The CTA button is disabled only when Mina is busy or when the user is in the prompt mode and the prompt is too short (less than 3 characters)
-        disabled={isBusy || (editing === 'Prompt' && prompt.trim().length <= EDIT_PROMPT_MIN_LENGTH)}
-        // The CTA button: Vectorize, Remove Subject, Remove Background, Expand, Erase, or Edit Prompt.
-        onClick={() => onStartEditTool(editing, prompt.trim()) && setPrompt('')}
+        disabled={isBusy || (isTyped && prompt.trim().length <= EDIT_PROMPT_MIN_LENGTH)}
+        // The CTA button: Vectorize, Remove Subject, Remove Background, Expand, Erase, or Edit Prompt; on a video, Erase or Tweak.
+        onClick={() =>
+          (isVideo ? onStartVideoEdit(editing as 'Erase' | 'Prompt', prompt.trim()) : onStartEditTool(editing, prompt.trim())) && setPrompt('')
+        }
       >
         {cta}
       </button>

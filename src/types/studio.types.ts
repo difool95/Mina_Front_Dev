@@ -8,8 +8,8 @@ export type EditTool = 'Erase' | 'Expand' | 'No Background' | 'No Subject' | 'SV
 /** Right Studio bottom bar tools over a video */
 export type VideoEditTool = 'Erase' | 'Prompt' | 'FPS' | 'Resolution' | 'Crop' | 'GIF'
 
-/** The video tools that open a bar of their own so far. */
-export type VideoToolBar = Extract<VideoEditTool, 'GIF' | 'Crop' | 'Resolution' | 'FPS'>
+/** The video tools that open a bar of their own: all of them now. Erase and Prompt share their names with the picture tools. */
+export type VideoToolBar = VideoEditTool
 
 /** Expand's or Crop's ratio: one of the studio's ratios, by its place in STUDIO_RATIOS, turned on its side when landscape. */
 export interface PickedRatio {

@@ -110,7 +110,7 @@ export function videoResolution(video: { width: number; height: number }) {
 }
 
 /** The video tools with a bar of their own: paging onto a picture leaves them for the menu. */
-export const VIDEO_TOOL_BARS: VideoToolBar[] = ['GIF', 'Crop', 'Resolution', 'FPS']
+export const VIDEO_TOOL_BARS: VideoToolBar[] = ['Erase', 'Prompt', 'GIF', 'Crop', 'Resolution', 'FPS']
 
 /**
  * Edit FPS's CTAs, in frames a second, and what raising the video to them costs for every 5 seconds of it, as the
@@ -171,6 +171,12 @@ export const FINGERTIPS_PATHS: Partial<Record<EditTool, string>> = { Prompt: 'tw
 export const FINGERTIPS_MATCHAS: Partial<Record<EditTool, number>> = { SVG: 0.1, 'No Subject': 0.1, 'No Background': 0.1, Expand: 0.1, Erase: 0.2 }
 
 export const EDIT_PROMPT_PLACEHOLDER = 'Type your prompt and hit Tweak...'
+
+/** Erase's note on a video, which is typed rather than drawn. */
+export const VIDEO_ERASE_PLACEHOLDER = 'What should I erase from the video?'
+
+/** What Mina says over the brief when Erase or Tweak is asked of a video she did not make: Seedance only edits hers. */
+export const NOT_MINA_VIDEO_LINE = "I can only edit what I've generated. This one is your upload. create with it first, then I can edit the result."
 
 /** Tweak stays disabled until the prompt is longer than this. */
 export const EDIT_PROMPT_MIN_LENGTH = 3

@@ -80,6 +80,18 @@ export function beforeEditOf(generation: MegaGeneration) {
   return (generation.mg_mma_vars as FingertipsMmaVars | null)?.inputs.image
 }
 
+/**
+ * Made by Mina: the output of one of `generations`, and when an edit tool made it, its input was Mina's too,
+ * followed back edit by edit (an upload cropped or given a new frame rate is still the user's file).
+ */
+export function isMinaMade(url: string, generations: MegaGeneration[]): boolean {
+  const generation = generations.find((entry) => entry.mg_output_url === url)
+  if (!generation) return false
+  const input = beforeEditOf(generation)
+
+  return input === undefined || isMinaMade(input, generations)
+}
+
 /** The brief the user typed, buried in the studio's own blob of inputs. */
 export function promptOf(generation: MegaGeneration) {
   return generation.mg_mma_vars?.inputs?.brief ?? generation.mg_prompt ?? ''

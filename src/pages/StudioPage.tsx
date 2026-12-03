@@ -14,7 +14,7 @@ import { useDownloadMedia, useGenerationStatus, useStartAnimateGeneration, useSt
 import { MINA_LOGO_URL } from '@/lib/constants'
 import { hasEnded, minaLine } from '@/lib/minaBrief'
 import { studioSession } from '@/lib/sessionStorage/studioSession'
-import { FINGERTIPS_MATCHAS, GIF_FILENAME, NEED_MATCHA_LINE, STILL_LANES, STUDIO_RATIOS, studioRatio, withScene } from '@/lib/studio'
+import { FINGERTIPS_MATCHAS, GIF_FILENAME, NEED_MATCHA_LINE, NOT_MINA_VIDEO_LINE, STILL_LANES, STUDIO_RATIOS, studioRatio, withScene } from '@/lib/studio'
 import { useAuth } from '@/providers/AuthProvider'
 import type { AspectRatio, CropRequest, EditTool, FpsRequest, GifRequest, GenerationProgress, PickedBrandMemoryPictures, MinaBlockHandle, MmaStatus, ResolutionRequest, StudioMode, StudioUpload } from '@/types'
 import type { AnimatePicked, AnimateUpload } from '@/types'
@@ -429,6 +429,7 @@ export function StudioPage() {
         onFps={makeFps}
         //we delete the upload from the uploads state and also remove it from the generations state. This ensures that the deleted upload is no longer displayed in the right studio panel
         //and is not available for use in the generation process.
+        onNotMinaVideo={() => block.current?.sayWarning(NOT_MINA_VIDEO_LINE)}
         onRemove={(url) => {
           block.current?.removeUpload(url)
           setGenerations((list) => list.filter((entry) => entry !== url))
