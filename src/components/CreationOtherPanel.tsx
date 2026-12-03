@@ -12,14 +12,14 @@ import { formatDateTime } from '@/lib/format'
 import { detailsOf, isAnimate, isFingertips, isMotion, promptOf, recreateOf, uploadsOf, viewerLinkFor } from '@/lib/generations'
 import { cfImage, imageWidthFor, videoMeta } from '@/lib/media'
 import { studioSession } from '@/lib/sessionStorage/studioSession'
-import { PROMPT_FILE_EXTENSION, PROMPT_FILE_NAME, withFrame, withScene } from '@/lib/studio'
+import { COPYCAT_BRIEF, PROMPT_FILE_EXTENSION, PROMPT_FILE_NAME, withFrame, withScene } from '@/lib/studio'
 import { useAuth } from '@/providers/AuthProvider'
 import type { StudioSession, UploadKind } from '@/types'
 import type { MegaGeneration } from '@/types/generation.types'
 
 import { Row, Rule, Table } from './builder/Table'
 
-/** The studio actions the panel offers, on a still, an Animate and an edit made into a video. Copycat it does nothing yet. */
+/** The studio actions the panel offers, on a still, an Animate and an edit made into a video. */
 const ACTIONS = ['Set scene', 'Animate', 'Re-create']
 const VIDEO_ACTIONS = ['Re-create', 'Copycat it']
 const VIDEO_EDIT_ACTIONS = ['Animate', 'Copycat it']
@@ -84,20 +84,24 @@ export function CreationOtherPanel({ generation, isOpen, onToggle }: CreationOth
     studioSession.save(part)
     navigate('/')
   }
+  // It goes first in Animate's Frame & Elements pill: a picture as the start frame, a video measured first,
+  // as the studio's Set Frame does. A video that cannot be read is left out. `part` adds to what is saved.
+  const animate = async (part: Partial<StudioSession> = {}) => {
+    const video = isVideoOutput ? await videoMeta(outputUrl).catch(() => null) : undefined
+    const animateUploads = studioSession.read().animateUploads ?? []
+    openStudio({
+      mode: 'animate',
+      animateUploads: video === null ? animateUploads : withFrame(animateUploads, outputUrl, video),
+      ...part,
+    })
+  }
   const onAction: Record<string, () => void> = {
     // We get the generation url and put it as scene while saving it in studio Session
     'Set scene': () =>
       openStudio({ mode: 'create', uploads: withScene(studioSession.read().uploads ?? [], outputUrl) }),
-    // It goes first in Animate's Frame & Elements pill: a picture as the start frame, a video measured first,
-    // as the studio's Set Frame does. A video that cannot be read is left out.
-    Animate: async () => {
-      const video = isVideoOutput ? await videoMeta(outputUrl).catch(() => null) : undefined
-      const animateUploads = studioSession.read().animateUploads ?? []
-      openStudio({
-        mode: 'animate',
-        animateUploads: video === null ? animateUploads : withFrame(animateUploads, outputUrl, video),
-      })
-    },
+    Animate: () => animate(),
+    // As Animate, with the brief replaced by Copycat's gold "copycat" and its paw, ready to type after.
+    'Copycat it': () => animate({ brief: `${COPYCAT_BRIEF} `, locked: '' }),
     // The brief, uploads, ratio and pills this creation was made with replace the studio's own, in its mode.
     'Re-create': () => openStudio(recreateOf(generation)),
   }

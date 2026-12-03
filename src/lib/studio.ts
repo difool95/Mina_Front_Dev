@@ -398,6 +398,21 @@ export function withFrame(
   return [entry, ...uploads.filter((other) => other.url !== url)]
 }
 
+/**
+ * What Copycat it writes in the brief. Its last character is an em space: invisible in the textarea and one
+ * glyph wide, it is where the brief draws the paw, so the caret and the drawn text keep lining up.
+ */
+export const COPYCAT_BRIEF = 'copycat  '
+
+/** Where `COPYCAT_BRIEF` stands in the brief, drawn gold with its paw. */
+export function copycatRanges(brief: string) {
+  return [...brief.matchAll(new RegExp(COPYCAT_BRIEF, 'g'))].map((match) => ({
+    start: match.index,
+    end: match.index + COPYCAT_BRIEF.length,
+    isCopycat: true,
+  }))
+}
+
 /** A prompt file's extension: the profile downloads it, the studio takes it when dropped. */
 export const PROMPT_FILE_EXTENSION = '.mina'
 // Followed by "-" and the brief's first words, so the file says what it is for.

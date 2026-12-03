@@ -9,7 +9,7 @@ import {
   type Ref,
 } from 'react'
 
-import { BRIEF_CHARS_PER_PX, BRIEF_MAX_LENGTH, BRIEF_SHRINK_FROM } from '@/lib/studio'
+import { BRIEF_CHARS_PER_PX, BRIEF_MAX_LENGTH, BRIEF_SHRINK_FROM, copycatRanges } from '@/lib/studio'
 import { studioSession } from '@/lib/sessionStorage/studioSession'
 import type { BriefRange, MinaBlockUserBriefHandle, MinaNote } from '@/types'
 
@@ -111,7 +111,7 @@ export function MinaBlockUserBrief({
     <div className="mina-brief" data-mina-note={minaNote ? '' : undefined}>
       <div className="mina-brief__field">
         <div ref={mirror} className="mina-brief__input mina-brief__mirror h1" aria-hidden="true" style={shrink}>
-          {withNames(brief, nameRanges)}
+          {withNames(brief, [...nameRanges, ...copycatRanges(brief)])}
         </div>
         <textarea
           ref={input}
@@ -176,23 +176,31 @@ export function MinaBlockUserBrief({
   )
 }
 
-// The brief with each range wrapped in a purple span. Ranges can overlap when
-// one name holds another ("Leather" in "Leather Clutch"), so a covered stretch
-// is drawn once. The trailing space keeps a last empty line as tall as the
+// The brief with each range wrapped in a purple span, or Copycat's in a gold one with the paw drawn on its
+// last character (an em space). Ranges can overlap when one name holds another ("Leather" in "Leather
+// Clutch"), so a covered stretch is drawn once. The trailing space keeps a last empty line as tall as the
 // textarea's, so both scroll the same.
-function withNames(brief: string, ranges: BriefRange[]) {
+function withNames(brief: string, ranges: (BriefRange & { isCopycat?: boolean })[]) {
   const parts: ReactNode[] = []
   let at = 0
 
-  for (const { start, end } of [...ranges].sort((a, b) => a.start - b.start)) {
+  for (const { start, end, isCopycat } of [...ranges].sort((a, b) => a.start - b.start)) {
     if (end <= at) continue
 
     const from = Math.max(start, at)
+    const text = brief.slice(from, end)
     parts.push(
       brief.slice(at, from),
-      <span key={from} className="mina-brief__name">
-        {brief.slice(from, end)}
-      </span>,
+      isCopycat ? (
+        <span key={from} className="mina-brief__copycat">
+          {text.slice(0, -1)}
+          <span className="mina-brief__paw">{text.slice(-1)}</span>
+        </span>
+      ) : (
+        <span key={from} className="mina-brief__name">
+          {text}
+        </span>
+      ),
     )
     at = end
   }

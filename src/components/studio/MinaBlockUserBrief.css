@@ -71,6 +71,16 @@
   color: var(--mina-purple);
 }
 
+/* Copycat's "copycat", then its paw drawn over the em space that holds its place. */
+.mina-brief__copycat {
+  color: var(--mina-copycat-gold);
+}
+
+.mina-brief__paw {
+  background: currentColor;
+  mask: url('/assets/icons/paw.svg') center / contain no-repeat;
+}
+
 /* `.h1` sets 32px; the type steps down from there to the body size as the
    brief grows. Qualified by the block so it outranks `.h1` from index.css. */
 .mina-brief .mina-brief__input {
