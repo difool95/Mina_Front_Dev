@@ -163,7 +163,7 @@ export interface AnimateRequest {
   brief: string
   lane: AnimateLane
   isSoundOn: boolean
-  resolution: '720p' | '1080p'
+  resolution: '480p' | '720p' | '1080p'
   durationSeconds: number
   aspectRatio: AspectRatio
   platform: MmaPlatform

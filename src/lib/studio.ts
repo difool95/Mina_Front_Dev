@@ -236,8 +236,8 @@ export const CONTENT_LIBRARY_PREVIEW_URLS = [
 /** Animate mode's single upload row, with the content library beside its "+". */
 export const ANIMATE_UPLOAD_TITLE = 'Add model, product, elements, video, sound or references'
 
-/** The resolution pill toggles between these two. */
-export const ANIMATE_RESOLUTIONS = ['720p', '1080p'] as const
+/** A tap on the resolution pill cycles through these in order. 480p is last so the indices saved before it still point at the same one. */
+export const ANIMATE_RESOLUTIONS = ['720p', '1080p', '480p'] as const
 
 /** A tap on the duration pill cycles through these in order. */
 export const ANIMATE_DURATIONS = ['5s', '10s', '15s', '30s'] as const
@@ -277,6 +277,7 @@ const ANIMATE_LANE_PRICES: Record<
   Record<(typeof ANIMATE_RESOLUTIONS)[number], { perSecond: number; discounts: Record<number, number> }>
 > = {
   director: {
+    '480p': { perSecond: 0.5, discounts: { 10: 0.1, 30: 0.2 } },
     '720p': { perSecond: 1, discounts: { 10: 0.1, 30: 0.2 } },
     '1080p': { perSecond: 2, discounts: { 10: 0.1, 30: 0.1 } },
   },
