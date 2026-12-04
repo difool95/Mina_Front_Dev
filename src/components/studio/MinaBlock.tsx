@@ -15,6 +15,7 @@ import {
   ANIMATE_RESOLUTIONS,
   ANIMATE_UPLOAD_ACCEPT,
   ADD_FRAME_LABEL,
+  EDIT_PROMPT_MIN_LENGTH,
   animateResolutionIndex,
   animateRowUploads,
   clampAnimateDuration,
@@ -914,9 +915,14 @@ export function MinaBlock({
                   onNeedMatcha()
                 }}
               />
-            ) : mode === 'animate' && !animateUploads.length && !isUploading && !minaStatus ? (
+            ) : mode === 'animate' &&
+              !animateUploads.length &&
+              (briefText.brief.trim() + briefText.locked).length <= EDIT_PROMPT_MIN_LENGTH &&
+              !isUploading &&
+              !minaStatus ? (
               //////////////////////Animate (Mode)//////////////////////////////
-              // Nothing to animate yet: the button opens the file picker, as the "+" would. The frame comes before the brief.
+              // Nothing to animate yet: the button opens the file picker, as the "+" would. A brief alone is enough
+              // to animate (text to video) once it is longer than a few characters.
               <MinaBlockCTA label={ADD_FRAME_LABEL} isStill onClick={openAnimatePicker} />
               //////////////////////Animate (Mode)//////////////////////////////
             ) : isBriefEmpty && !isUploading && !minaStatus ? (

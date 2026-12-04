@@ -179,7 +179,7 @@ export const VIDEO_ERASE_PLACEHOLDER = 'What should I erase from the video?'
 /** What Mina says over the brief when Erase or Tweak is asked of a video she did not make: Seedance only edits hers. */
 export const NOT_MINA_VIDEO_LINE = "I can only edit what I've generated. This one is your upload. create with it first, then I can edit the result."
 
-/** Tweak stays disabled until the prompt is longer than this. */
+/** Tweak stays disabled until the prompt is longer than this, and Animate with nothing uploaded asks for a frame. */
 export const EDIT_PROMPT_MIN_LENGTH = 3
 
 /** Erase keeps at most this many areas: drawing one more drops the oldest. */
