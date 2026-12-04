@@ -120,15 +120,9 @@ export function StudioPage() {
       { onSuccess: () => setAnimateUploads((list) => list.map((entry) => ({ ...entry, isSent: true }))) },
     )
   }
-  // Followed until it ends, like a Create: the brand memories it sent but did not use are then unticked in the pill.
-  const animateProgress = useGenerationStatus(startAnimate.data?.generationId, session?.user.id)
-  const resetAnimate = startAnimate.reset
-  useEffect(() => {
-    if (!animateProgress || !hasEnded(animateProgress.status)) return
-
-    if (animateProgress.unusedMemoryIds.length) block.current?.untickMemories(animateProgress.unusedMemoryIds)
-    resetAnimate()
-  }, [animateProgress, resetAnimate])
+  // Followed like a Create: Mina types until it ends, then its video joins the carousel (`endMina`).
+  const animateId = startAnimate.data?.generationId
+  const animateProgress = useGenerationStatus(animateId, session?.user.id)
   //////////////////////Animate (Mode)//////////////////////////////
 
   // ─── Edit tools (fingertips) ────────────────────────────────────────────
@@ -261,6 +255,9 @@ export function StudioPage() {
   if (generationId) {
     // A Create has an id: Mina talks about the Create.
     running = createProgress
+  } else if (animateId) {
+    // An Animate: Mina talks about the video.
+    running = animateProgress
   } else if (gifId) {
     // Edit GIF: Mina talks about the GIF.
     running = gifProgress
@@ -314,10 +311,12 @@ export function StudioPage() {
     setGenerations(shownGenerations)
     // When we get the generation, we also get the Id's of the brand memories that were not used in the generation. We then call the untickMemories
     // method on the MinaBlock component to untick those memories in the UI so that they are not selected for next generation.
-    if (createProgress?.unusedMemoryIds.length) block.current?.untickMemories(createProgress.unusedMemoryIds)
+    // A Create's or an Animate's.
+    if (running?.unusedMemoryIds.length) block.current?.untickMemories(running.unusedMemoryIds)
     // A failed run stays said in pink over the brief until the user goes back to it, so it is seen even after looking away.
     if (running?.status === 'error') block.current?.sayWarning(minaLine('error', 0, []))
     startGeneration.reset()
+    startAnimate.reset()
     startEdit.reset()
     startGif.reset()
     startCrop.reset()
@@ -329,7 +328,7 @@ export function StudioPage() {
   // Mina types in the brief from the click until the generation has ended and she has said so;
   // `progressing` covers the request itself, before there is a status to read.
   // A Create or a Tweak was clicked (the request is on its way) or is running (it has an id to poll).
-  const isCreating = startGeneration.isPending || Boolean(generationId)
+  const isCreating = startGeneration.isPending || Boolean(generationId) || startAnimate.isPending || Boolean(animateId)
   //All the variables are reset once the generation has ended and EndMina is called.
   const isEditing = startEdit.isPending || Boolean(editId) || allIds.length > 0 || startGif.isPending || Boolean(gifId) || startCrop.isPending || Boolean(cropId) || startResolution.isPending || Boolean(resolutionId) || startFps.isPending || Boolean(fpsId) || startVideoEdit.isPending || Boolean(videoEditId)
 
